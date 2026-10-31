@@ -22,11 +22,9 @@ cd backend
 
 In a second terminal: `cd frontend && npm install && npm run dev`. Open the URL printed by Vite. The SQLite database is created by migrations. Demo data is planned for Phase 10.
 
-To manage roles, create a Django superuser with `../.venv/bin/python manage.py createsuperuser` from `backend/`, then use `/admin/`. New public registrations are customers; an authorized admin can assign vendor roles.
+Create the first Django superuser with `../.venv/bin/python manage.py createsuperuser` from `backend/`. Sign in through React to open the super admin dashboard. Use its vendor pages to create hotel and vehicle owners, and select active owners by username when creating or reassigning listings. The Users page can change non-superuser roles or account status; reassign listings before changing an owner's role. Deactivating a vendor makes their listings unavailable to customers. Django Admin at `/admin/` remains available for maintenance.
 
-For hotel management, assign a user the `hotel_owner` role in Django admin, note the user ID in the user list, then sign in as a superuser and use **Manage hotels and rooms** to create a hotel assigned to that ID. The owner can sign in and manage assigned rooms and images. Images are stored under ignored `backend/media/`; Vite proxies `/media` to Django while `DJANGO_DEBUG=1`. Replacing images or deleting records does not automatically remove old media files. Availability is a manual flag; booking and date conflicts are not yet implemented.
-
-For vehicle management, assign a user the `vehicle_owner` role in Django admin. The owner can sign in and use **Manage vehicles** to create and manage their own listings. A superuser can create or reassign listings using the vehicle owner's ID from the Django admin user list. Prices are per day and the off-road price must exceed the road price. Vehicle images use the same local media setup and cleanup limitation as hotel images.
+Hotel owners can manage their assigned rooms, and vehicle owners can manage their vehicles. Images are stored under ignored `backend/media/`; Vite proxies `/media` to Django while `DJANGO_DEBUG=1`. Replacing images or deleting records does not automatically remove old media files. Availability flags are manual; reservations also check date conflicts. Vehicle prices are per day and the off-road rate must exceed the road rate.
 
 Visitors can use the Hotels and Vehicles navigation links to search the public catalog. Create vendor users and listings as described above to populate it; no demo data is provided yet. Availability shown is manual and does not check dates.
 

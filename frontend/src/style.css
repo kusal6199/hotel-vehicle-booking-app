@@ -26,3 +26,20 @@ textarea { font: inherit; padding: .65rem; border: 1px solid #8ba0ad; border-rad
 .catalog-filters { margin: 1.5rem 0; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 @media (max-width: 40rem) { nav div { flex-wrap: wrap; } section { padding: 1.25rem; } }
+
+.admin-layout { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: 1.5rem; }
+main:has(.admin-layout) { max-width: 76rem; }
+.admin-sidebar { background: #173d52; color: white; border-radius: .5rem; padding: 1rem; align-self: start; }
+.admin-sidebar h2 { font-size: 1.1rem; margin: .4rem .6rem 1rem; }
+.admin-sidebar nav { display: flex; flex-direction: column; align-items: stretch; gap: .25rem; padding: 0; }
+.admin-sidebar a { color: white; padding: .65rem; text-decoration: none; border-radius: .3rem; }
+.admin-sidebar a.active, .admin-sidebar a:hover { background: #32647a; }
+.admin-content { min-width: 0; }
+.overview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1rem; }
+.overview-card { display: grid; gap: .6rem; padding: 1rem; border: 1px solid #d5dfe5; border-radius: .4rem; text-decoration: none; }
+.overview-card strong { font-size: 1.8rem; }
+.admin-filter { margin: 1rem 0; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: .7rem; text-align: left; border-bottom: 1px solid #d5dfe5; }
+@media (max-width: 48rem) { .admin-layout { grid-template-columns: 1fr; } .admin-sidebar nav { flex-direction: row; flex-wrap: wrap; } }

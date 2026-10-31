@@ -2,6 +2,7 @@ from django.db.models.deletion import ProtectedError
 from rest_framework import generics, permissions
 
 from accounts.models import User
+from accounts.assignment import save_with_owner
 from bookings.services import ProtectedListing
 from .models import Vehicle
 from .serializers import VehicleSerializer
@@ -25,13 +26,18 @@ class VehicleQueryMixin:
 
 class VehicleList(VehicleQueryMixin, generics.ListCreateAPIView):
     def perform_create(self, serializer):
-        if self.request.user.is_superuser:
-            serializer.save()
-        else:
-            serializer.save(owner=self.request.user)
+        owner = serializer.validated_data.get("owner") if self.request.user.is_superuser else self.request.user
+        save_with_owner(serializer, owner, User.Role.VEHICLE_OWNER)
 
 
 class VehicleDetail(VehicleQueryMixin, generics.RetrieveUpdateDestroyAPIView):
+    def perform_update(self, serializer):
+        owner = serializer.validated_data.get("owner")
+        if owner is not None:
+            save_with_owner(serializer, owner, User.Role.VEHICLE_OWNER)
+        else:
+            serializer.save()
+
     def perform_destroy(self, instance):
         try:
             instance.delete()

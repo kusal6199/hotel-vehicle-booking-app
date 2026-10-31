@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { OwnerSelect, useOwners } from './OwnerSelect'
 
 function token() { return document.cookie.split('; ').find(part => part.startsWith('csrftoken='))?.split('=')[1] || '' }
 async function api(path, method = 'GET', data) {
@@ -30,10 +31,11 @@ function RoomForm({ hotelId, room, onDone }) {
   </form>
 }
 
-function HotelDetails({ hotel, admin, refresh }) {
+function HotelDetails({ hotel, admin, refresh, owners }) {
   const [rooms, setRooms] = useState(null)
   const [editing, setEditing] = useState(null)
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
   const [version, setVersion] = useState(0)
   function reload() { setEditing(null); setVersion(v => v + 1) }
   useEffect(() => { let active = true; api(`${hotel.id}/rooms/`).then(data => { if (active) setRooms(data) }).catch(err => { if (active) setError(err.message) }); return () => { active = false } }, [hotel.id, version])
@@ -41,7 +43,7 @@ function HotelDetails({ hotel, admin, refresh }) {
     event.preventDefault(); setError('')
     const data = new FormData(event.currentTarget)
     if (!data.get('image')?.size) data.delete('image')
-    try { await api(`${hotel.id}/`, 'PATCH', data); refresh() } catch (err) { setError(err.message) }
+    try { await api(`${hotel.id}/`, 'PATCH', data); setNotice('Hotel saved.'); refresh() } catch (err) { setError(err.message) }
   }
   async function removeRoom(room) {
     if (!window.confirm(`Delete room ${room.name}?`)) return
@@ -51,12 +53,12 @@ function HotelDetails({ hotel, admin, refresh }) {
     if (!window.confirm(`Delete ${hotel.name} and its rooms?`)) return
     try { await api(`${hotel.id}/`, 'DELETE'); refresh() } catch (err) { setError(err.message) }
   }
-  return <article className="hotel-card"><h2>{hotel.name}</h2><p>{hotel.location}</p>{hotel.image_url && <img className="listing-image" src={hotel.image_url} alt={`${hotel.name}`} />}
+  return <article className="hotel-card"><h2>{hotel.name}</h2><p>{hotel.location} · Owner: {hotel.owner_name}</p>{hotel.image_url && <img className="listing-image" src={hotel.image_url} alt={`${hotel.name}`} />}
     <form onSubmit={saveHotel} className="management-form">
-      {admin && <><label>Hotel name<input name="name" defaultValue={hotel.name} required maxLength="150" /></label><label>Location<input name="location" defaultValue={hotel.location} required maxLength="200" /></label><label>Description<textarea name="description" defaultValue={hotel.description} maxLength="3000" /></label><label>Hotel owner user ID<input name="owner" type="number" min="1" defaultValue={hotel.owner} required /></label></>}
-      <label>Hotel image (JPEG or PNG, up to 5 MB)<input name="image" type="file" accept="image/jpeg,image/png" /></label><button>Save hotel</button>
+      {admin && <><label>Hotel name<input name="name" defaultValue={hotel.name} required maxLength="150" /></label><label>Location<input name="location" defaultValue={hotel.location} required maxLength="200" /></label><label>Description<textarea name="description" defaultValue={hotel.description} maxLength="3000" /></label><OwnerSelect state={owners} label="Hotel owner" current={hotel.owner} /></>}
+      <label>Hotel image (JPEG or PNG, up to 5 MB)<input name="image" type="file" accept="image/jpeg,image/png" /></label><button disabled={admin && (owners.loading || !!owners.error || !owners.owners.length)}>Save hotel</button>
     </form>{admin && <button className="danger" onClick={removeHotel}>Delete hotel</button>}
-    {error && <p role="alert">{error}</p>}<h3>Rooms</h3>{rooms === null ? <p role="status">Loading rooms…</p> : rooms.length === 0 ? <p>No rooms yet.</p> : rooms.map(room => <div className="room-card" key={room.id}><strong>{room.name}</strong><p>Capacity: {room.capacity} · Price: {room.price_per_night} per night · {room.is_available ? 'Available' : 'Unavailable'}</p>{room.image_url && <img className="listing-image" src={room.image_url} alt={room.name} />}<div className="actions"><button onClick={() => setEditing(room)}>Edit room</button><button className="danger" onClick={() => removeRoom(room)}>Delete room</button></div></div>)}
+    {error && <p role="alert">{error}</p>}{notice && <p role="status">{notice}</p>}<h3>Rooms</h3>{rooms === null ? <p role="status">Loading rooms…</p> : rooms.length === 0 ? <p>No rooms yet.</p> : rooms.map(room => <div className="room-card" key={room.id}><strong>{room.name}</strong><p>Capacity: {room.capacity} · Price: {room.price_per_night} per night · {room.is_available ? 'Available' : 'Unavailable'}</p>{room.image_url && <img className="listing-image" src={room.image_url} alt={room.name} />}<div className="actions"><button onClick={() => setEditing(room)}>Edit room</button><button className="danger" onClick={() => removeRoom(room)}>Delete room</button></div></div>)}
     <RoomForm key={editing?.id || `new-${version}`} hotelId={hotel.id} room={editing} onDone={reload} />{editing && <button onClick={() => setEditing(null)}>Cancel editing</button>}
   </article>
 }
@@ -64,17 +66,19 @@ function HotelDetails({ hotel, admin, refresh }) {
 export default function HotelManager({ user }) {
   const [hotels, setHotels] = useState(null)
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
   const [version, setVersion] = useState(0)
   const admin = user.role === 'super_admin'
+  const owners = useOwners('hotel_owner', admin)
   function refresh() { setVersion(v => v + 1) }
   useEffect(() => { let active = true; api('').then(data => { if (active) setHotels(data) }).catch(err => { if (active) setError(err.message) }); return () => { active = false } }, [version])
   async function createHotel(event) {
     event.preventDefault(); setError(''); const form = event.currentTarget; const data = new FormData(form)
     if (!data.get('image')?.size) data.delete('image')
-    try { await api('', 'POST', data); form.reset(); refresh() } catch (err) { setError(err.message) }
+    try { await api('', 'POST', data); form.reset(); setNotice('Hotel created.'); refresh() } catch (err) { setError(err.message) }
   }
   return <section><h1>Manage hotels and rooms</h1><p>Room availability is a manual setting. Reservations also check the requested dates.</p>
-    {admin && <form onSubmit={createHotel} className="management-form"><h2>Add hotel</h2><label>Hotel name<input name="name" maxLength="150" required /></label><label>Location<input name="location" maxLength="200" required /></label><label>Description<textarea name="description" maxLength="3000" /></label><label>Hotel owner user ID<input name="owner" type="number" min="1" required /></label><label>Hotel image (JPEG or PNG, up to 5 MB)<input name="image" type="file" accept="image/jpeg,image/png" /></label><button>Add hotel</button></form>}
-    {error && <p role="alert">{error}</p>}{hotels === null ? <p role="status">Loading hotels…</p> : hotels.length ? hotels.map(hotel => <HotelDetails key={hotel.id} hotel={hotel} admin={admin} refresh={refresh} />) : <p>No hotels assigned.</p>}
+    {admin && <form onSubmit={createHotel} className="management-form"><h2>Add hotel</h2><label>Hotel name<input name="name" maxLength="150" required /></label><label>Location<input name="location" maxLength="200" required /></label><label>Description<textarea name="description" maxLength="3000" /></label><OwnerSelect state={owners} label="Hotel owner" /><label>Hotel image (JPEG or PNG, up to 5 MB)<input name="image" type="file" accept="image/jpeg,image/png" /></label><button disabled={owners.loading || !!owners.error || !owners.owners.length}>Add hotel</button></form>}
+    {error && <p role="alert">{error}</p>}{notice && <p role="status">{notice}</p>}{hotels === null ? <p role="status">Loading hotels…</p> : hotels.length ? hotels.map(hotel => <HotelDetails key={hotel.id} hotel={hotel} admin={admin} owners={owners} refresh={refresh} />) : <p>No hotels assigned.</p>}
   </section>
 }

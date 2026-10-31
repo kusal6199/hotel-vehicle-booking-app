@@ -21,6 +21,9 @@ Customers can reserve rooms and vehicles, with validated dates, Decimal price sn
 ## Phase 6 — COMPLETE
 Vehicle booking participants can exchange messages and propose, counter, reject and accept total-fare offers with history. An accepted fare updates the active unpaid reservation total; payment and confirmation remain Phase 7.
 
+## Interim — Super admin usability improvement
+React administration provides superuser overview, account and vendor management, owner selection by username, listing management and reservation access. This does not change the remaining phase sequence.
+
 ## Phase 7 — NOT STARTED
 Acceptance: simulated payments, duplicate prevention, cancellation and refunds with exact boundary and financial tests.
 

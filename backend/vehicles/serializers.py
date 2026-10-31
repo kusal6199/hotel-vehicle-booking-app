@@ -15,13 +15,14 @@ class VehicleSerializer(serializers.ModelSerializer):
     )
     image = SafeImageField(required=False, write_only=True)
     image_url = serializers.SerializerMethodField()
+    owner_name = serializers.CharField(source="owner.username", read_only=True)
     seating_capacity = serializers.IntegerField(min_value=1, max_value=32767)
     road_price_per_day = serializers.DecimalField(max_digits=10, decimal_places=2, min_value=Decimal("0.01"))
     off_road_price_per_day = serializers.DecimalField(max_digits=10, decimal_places=2, min_value=Decimal("0.01"))
 
     class Meta:
         model = Vehicle
-        fields = ("id", "owner", "name", "location", "description", "condition", "seating_capacity", "road_price_per_day", "off_road_price_per_day", "is_available", "image", "image_url")
+        fields = ("id", "owner", "owner_name", "name", "location", "description", "condition", "seating_capacity", "road_price_per_day", "off_road_price_per_day", "is_available", "image", "image_url")
 
     def get_image_url(self, obj):
         return obj.image.url if obj.image else None

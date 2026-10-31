@@ -12,10 +12,11 @@ class HotelSerializer(serializers.ModelSerializer):
     owner = serializers.PrimaryKeyRelatedField(queryset=get_user_model().objects.filter(role=User.Role.HOTEL_OWNER, is_active=True, is_superuser=False))
     image = SafeImageField(required=False, allow_null=False, write_only=True)
     image_url = serializers.SerializerMethodField()
+    owner_name = serializers.CharField(source="owner.username", read_only=True)
 
     class Meta:
         model = Hotel
-        fields = ("id", "name", "location", "description", "owner", "image", "image_url")
+        fields = ("id", "name", "location", "description", "owner", "owner_name", "image", "image_url")
 
     def get_image_url(self, obj):
         return obj.image.url if obj.image else None

@@ -6,6 +6,7 @@ from rest_framework import generics, permissions
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from accounts.models import User
+from accounts.assignment import save_with_owner
 from bookings.services import ProtectedListing
 from .models import Hotel, Room
 from .serializers import HotelSerializer, RoomSerializer
@@ -31,7 +32,7 @@ class HotelList(generics.ListCreateAPIView):
     def perform_create(self, serializer):
         if not self.request.user.is_superuser:
             raise PermissionDenied("Only a super admin can create hotels.")
-        serializer.save()
+        save_with_owner(serializer, serializer.validated_data["owner"], User.Role.HOTEL_OWNER)
 
 
 class HotelDetail(generics.RetrieveUpdateDestroyAPIView):
@@ -48,6 +49,13 @@ class HotelDetail(generics.RetrieveUpdateDestroyAPIView):
         if not request.user.is_superuser and set(request.data) - {"image"}:
             raise PermissionDenied("Only a super admin can change hotel details or ownership.")
         return super().update(request, *args, **kwargs)
+
+    def perform_update(self, serializer):
+        owner = serializer.validated_data.get("owner")
+        if owner is not None:
+            save_with_owner(serializer, owner, User.Role.HOTEL_OWNER)
+        else:
+            serializer.save()
 
     def perform_destroy(self, instance):
         if not self.request.user.is_superuser:
