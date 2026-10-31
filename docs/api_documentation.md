@@ -42,3 +42,13 @@ Bookings use session authentication; writes require `X-CSRFToken`. Only customer
 - `GET /api/bookings/` is paginated at 25; `GET /api/bookings/<id>/` is scoped to the customer, current listing owner or superuser. Unpaid elapsed holds are reported as `EXPIRED`, even before persistence. `expire_reservations` persists expired holds, and new reservations also persist expired holds on the same resource. There is no background scheduler.
 
 Status values are RESERVED, CONFIRMED, CANCELLED, COMPLETED and EXPIRED. Phase 5 creates RESERVED and expires elapsed holds; no public endpoint can arbitrarily change status. Confirmation, payment, paid cancellation and refunds are Phase 7. Existing booking history prevents deleting its hotel, room or vehicle; management endpoints return 409.
+
+
+Vehicle booking conversations require an authenticated customer or the currently assigned vehicle owner; writes use session CSRF. They are private to the participants, including from superusers. Initiation is idempotent per booking and owner.
+
+- `GET /api/conversations/` lists the caller's conversations, paginated 50 per page. `POST /api/conversations/` with `booking_id` opens a vehicle booking conversation for its customer and current owner.
+- `GET /api/conversations/<id>/` returns its participants and `current_owner` flag. `GET`/`POST /api/conversations/<id>/messages/` lists newest-first or sends `text` (1–2000 characters); lists are paginated 50 per page.
+- `GET`/`POST /api/conversations/<id>/offers/` lists newest-first or sends an `amount` representing the total booking price. One pending offer is allowed per conversation. A participant's new offer counters the other participant's pending offer; sending another while one's own offer is pending returns 409.
+- `POST /api/conversations/<id>/offers/<offer-id>/accept/` or `/reject/` responds to the other participant's pending offer. Accepting atomically stores the agreed total in the booking, preserves the original unit price and does not pay or confirm it. Accepted fares cannot be replaced through the negotiation service. Offers require a RESERVED, unexpired hold; messages may continue after expiry.
+
+Responses use 404 for inaccessible conversations, 403 for responding to one's own offer, 409 for invalid state or closed conversations and 503 for SQLite lock contention. On ownership change the customer retains read-only old history, the former owner loses access and the new owner can start a separate conversation. No scheduler or live socket is required.

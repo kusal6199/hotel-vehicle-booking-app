@@ -6,6 +6,7 @@ import HotelManager from './HotelManager'
 import VehicleManager from './VehicleManager'
 import { CatalogDetail, CatalogList } from './Catalog'
 import { BookingList } from './Bookings'
+import { Conversation, ConversationList } from './Conversations'
 
 function csrfToken() {
   return document.cookie.split('; ').find(part => part.startsWith('csrftoken='))?.split('=')[1] || ''
@@ -44,7 +45,7 @@ function Protected({ user, children }) {
 function Dashboard({ user }) {
   const [message, setMessage] = useState('Checking access…')
   useEffect(() => { request('dashboard/').then(() => setMessage('Your account is ready. View your relevant bookings below.')).catch(err => setMessage(err.message)) }, [])
-  return <section><h1>Welcome, {user.username}</h1><p>Account role: {user.role.replaceAll('_', ' ')}</p><p role="status">{message}</p><p><Link to="/bookings">View bookings</Link></p>{['hotel_owner', 'super_admin'].includes(user.role) && <p><Link to="/manage-hotels">Manage hotels and rooms</Link></p>}{['vehicle_owner', 'super_admin'].includes(user.role) && <p><Link to="/manage-vehicles">Manage vehicles</Link></p>}</section>
+  return <section><h1>Welcome, {user.username}</h1><p>Account role: {user.role.replaceAll('_', ' ')}</p><p role="status">{message}</p><p><Link to="/bookings">View bookings</Link></p>{['customer', 'vehicle_owner'].includes(user.role) && <p><Link to="/conversations">Messages and fare offers</Link></p>}{['hotel_owner', 'super_admin'].includes(user.role) && <p><Link to="/manage-hotels">Manage hotels and rooms</Link></p>}{['vehicle_owner', 'super_admin'].includes(user.role) && <p><Link to="/manage-vehicles">Manage vehicles</Link></p>}</section>
 }
 
 function App() {
@@ -65,7 +66,9 @@ function App() {
     <Route path="/vehicles/:id" element={<CatalogDetail type="vehicles" user={user} />} />
     <Route path="/login" element={user ? <Navigate to="/dashboard" replace /> : <AuthForm key="login" onUser={setUser} />} />
     <Route path="/register" element={user ? <Navigate to="/dashboard" replace /> : <AuthForm key="register" register onUser={setUser} />} />
-    <Route path="/bookings" element={<Protected user={user}><BookingList /></Protected>} />
+    <Route path="/bookings" element={<Protected user={user}><BookingList user={user} /></Protected>} />
+    <Route path="/conversations" element={<Protected user={user}><ConversationList /></Protected>} />
+    <Route path="/conversations/:id" element={<Protected user={user}><Conversation user={user} /></Protected>} />
     <Route path="/dashboard" element={<Protected user={user}><Dashboard user={user} /></Protected>} />
     <Route path="/manage-hotels" element={<Protected user={user}>{user && ['hotel_owner', 'super_admin'].includes(user.role) ? <HotelManager user={user} /> : <section><h1>Access denied</h1></section>}</Protected>} />
     <Route path="/manage-vehicles" element={<Protected user={user}>{user && ['vehicle_owner', 'super_admin'].includes(user.role) ? <VehicleManager user={user} /> : <section><h1>Access denied</h1></section>}</Protected>} />

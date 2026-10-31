@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { OpenConversation } from './Conversations'
 
 function token() { return document.cookie.split('; ').find(part => part.startsWith('csrftoken='))?.split('=')[1] || '' }
 function localTime(value) { return new Date(value).toLocaleString(undefined, { timeZone: 'Asia/Kathmandu', dateStyle: 'medium', timeStyle: 'short' }) }
@@ -37,7 +38,7 @@ export function ReservationForm({ user, type, id }) {
   </form>
 }
 
-export function BookingList() {
+export function BookingList({ user }) {
   const [page, setPage] = useState(1)
   const [version, setVersion] = useState(0)
   const [state, setState] = useState({ page: 0, data: null, error: '' })
@@ -47,7 +48,7 @@ export function BookingList() {
     return () => { active = false }
   }, [page, version])
   return <section><h1>Bookings</h1><p>Times are shown in Kathmandu time. Unpaid holds expire automatically; payment and cancellation will be added later.</p><button onClick={() => setVersion(v => v + 1)}>Refresh status</button>
-    {state.page !== page ? <p role="status">Loading bookings…</p> : state.error ? <p role="alert">{state.error}</p> : <>{state.data.results.length ? state.data.results.map(booking => <article key={booking.id} className="room-card"><h2>{booking.resource_name}</h2><p>Customer: {booking.customer_name} · Status: {booking.status}</p><p>{localTime(booking.start_at)} to {localTime(booking.end_at)}</p><p>Total: {booking.total_price}{booking.road_type && ` · ${booking.road_type.replace('_', '-')} rate`}</p>{booking.status === 'RESERVED' && <p>Hold expires: {localTime(booking.expires_at)}</p>}</article>) : <p>No bookings yet.</p>}
+    {state.page !== page ? <p role="status">Loading bookings…</p> : state.error ? <p role="alert">{state.error}</p> : <>{state.data.results.length ? state.data.results.map(booking => <article key={booking.id} className="room-card"><h2>{booking.resource_name}</h2><p>Customer: {booking.customer_name} · Status: {booking.status}</p><p>{localTime(booking.start_at)} to {localTime(booking.end_at)}</p><p>Total: {booking.total_price}{booking.road_type && ` · ${booking.road_type.replace('_', '-')} rate`}</p>{booking.status === 'RESERVED' && <p>Hold expires: {localTime(booking.expires_at)}</p>}{booking.vehicle && ['customer', 'vehicle_owner'].includes(user.role) && <OpenConversation bookingId={booking.id} />}</article>) : <p>No bookings yet.</p>}
       <div className="actions">{state.data.previous && <button onClick={() => setPage(p => p - 1)}>Previous page</button>}{state.data.next && <button onClick={() => setPage(p => p + 1)}>Next page</button>}</div></>}
   </section>
 }

@@ -18,8 +18,8 @@ Public read-only hotel and vehicle listing and detail APIs and React pages provi
 ## Phase 5 — COMPLETE
 Customers can reserve rooms and vehicles, with validated dates, Decimal price snapshots, temporary holds, expiration, scoped booking history and SQLite-compatible overlap checks. Payment confirmation, paid cancellation/refunds and their transitions are deferred to Phase 7.
 
-## Phase 6 — NOT STARTED
-Acceptance: participant-only messaging and fare offer, counteroffer, acceptance and history workflows with tests.
+## Phase 6 — COMPLETE
+Vehicle booking participants can exchange messages and propose, counter, reject and accept total-fare offers with history. An accepted fare updates the active unpaid reservation total; payment and confirmation remain Phase 7.
 
 ## Phase 7 — NOT STARTED
 Acceptance: simulated payments, duplicate prevention, cancellation and refunds with exact boundary and financial tests.
