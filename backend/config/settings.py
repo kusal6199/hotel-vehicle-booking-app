@@ -40,3 +40,9 @@ MEDIA_ROOT = BASE_DIR / "media"
 BOOKING_HOLD_MINUTES = int(os.environ.get("BOOKING_HOLD_MINUTES", "15"))
 if BOOKING_HOLD_MINUTES <= 0:
     raise ValueError("BOOKING_HOLD_MINUTES must be positive")
+
+
+CSRF_TRUSTED_ORIGINS = [
+    "http://127.0.0.1:5173",
+    "http://localhost:5173",
+]
