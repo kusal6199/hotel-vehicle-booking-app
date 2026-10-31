@@ -1,5 +1,5 @@
 # Database design
-SQLite is configured and the initial accounts and Django migrations are applied. A minimal custom user extends Django’s AbstractUser. Roles are deferred to Phase 1. Planned entities: users, hotels, individually bookable rooms, vehicles, bookings, payments, messages, offers and reviews. Relationships and constraints are provisional until implemented.
+SQLite is configured and the initial accounts and Django migrations are applied. A minimal custom user extends Django’s AbstractUser. The role field stores customer, hotel owner or vehicle owner; Django’s is_superuser flag identifies super admins. Planned entities: users, hotels, individually bookable rooms, vehicles, bookings, payments, messages, offers and reviews. Relationships and constraints are provisional until implemented.
 
 ```mermaid
 erDiagram

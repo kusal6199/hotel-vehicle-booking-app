@@ -1,2 +1,15 @@
-body { font-family: system-ui, sans-serif; margin: 0; color: #1c3044; background: #f5f8fb; }
-main { max-width: 48rem; margin: 4rem auto; padding: 2rem; }
+:root { font-family: system-ui, sans-serif; color: #1c3044; background: #f5f8fb; }
+body { margin: 0; }
+header { background: #173d52; color: white; }
+nav { max-width: 60rem; margin: auto; padding: 1rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
+nav div { display: flex; gap: 1rem; align-items: center; }
+nav a { color: white; }
+main { max-width: 48rem; margin: 3rem auto; padding: 0 1rem; }
+section { background: white; padding: 2rem; border-radius: .5rem; box-shadow: 0 2px 12px #173d5214; }
+a { color: #075a78; }
+form { display: grid; gap: 1rem; max-width: 26rem; }
+label { display: grid; gap: .35rem; font-weight: 600; }
+input, button { font: inherit; padding: .65rem; border: 1px solid #8ba0ad; border-radius: .3rem; }
+button { background: #075a78; color: white; cursor: pointer; }
+button:disabled { opacity: .65; cursor: wait; }
+[role="alert"] { color: #a31919; }

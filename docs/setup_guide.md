@@ -21,3 +21,5 @@ cd backend
 ```
 
 In a second terminal: `cd frontend && npm install && npm run dev`. Open the URL printed by Vite. The SQLite database is created by migrations. Demo data is planned for Phase 10.
+
+To manage roles, create a Django superuser with `../.venv/bin/python manage.py createsuperuser` from `backend/`, then use `/admin/`. New public registrations are customers; an authorized admin can assign vendor roles.

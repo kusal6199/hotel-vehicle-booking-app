@@ -3,8 +3,8 @@
 ## Phase 0 — COMPLETE
 Acceptance: environment and Git inspected; scaffold, SQLite, API proxy, instructions and documentation in place; dependencies installed; migrations, backend smoke tests, frontend lint/build and API proxy verified. Initial custom-user migration is applied; roles are deferred to Phase 1. The dependency audit has five moderate development-tool advisories; see testing.md. Git synchronization status is recorded in implementation_history.md.
 
-## Phase 1 — NOT STARTED
-Acceptance: custom roles and user model, customer registration, session login/logout with CSRF, server-side role authorization and authentication/security tests.
+## Phase 1 — COMPLETE
+Customer registration, session login/logout, CSRF protection, customer/vendor roles, superuser access, server-side role checks, protected React dashboard route and authentication/security tests are implemented. Vendor object ownership and full dashboards arrive in later phases.
 
 ## Phase 2 — NOT STARTED
 Acceptance: hotel and room management, images and assigned-owner enforcement, with backend tests.
