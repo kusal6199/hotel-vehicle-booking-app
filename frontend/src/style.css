@@ -9,7 +9,7 @@ section { background: white; padding: 2rem; border-radius: .5rem; box-shadow: 0 
 a { color: #075a78; }
 form { display: grid; gap: 1rem; max-width: 26rem; }
 label { display: grid; gap: .35rem; font-weight: 600; }
-input, button { font: inherit; padding: .65rem; border: 1px solid #8ba0ad; border-radius: .3rem; }
+input, button, select { font: inherit; padding: .65rem; border: 1px solid #8ba0ad; border-radius: .3rem; }
 button { background: #075a78; color: white; cursor: pointer; }
 button:disabled { opacity: .65; cursor: wait; }
 [role="alert"] { color: #a31919; }

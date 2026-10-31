@@ -1,0 +1,33 @@
+from rest_framework import generics, permissions
+
+from accounts.models import User
+from .models import Vehicle
+from .serializers import VehicleSerializer
+
+
+class VehicleManager(permissions.BasePermission):
+    def has_permission(self, request, view):
+        user = request.user
+        return user.is_authenticated and (user.is_superuser or user.role == User.Role.VEHICLE_OWNER)
+
+
+class VehicleQueryMixin:
+    permission_classes = [VehicleManager]
+    serializer_class = VehicleSerializer
+
+    def get_queryset(self):
+        user = self.request.user
+        vehicles = Vehicle.objects.all() if user.is_superuser else Vehicle.objects.filter(owner=user)
+        return vehicles.order_by("id")
+
+
+class VehicleList(VehicleQueryMixin, generics.ListCreateAPIView):
+    def perform_create(self, serializer):
+        if self.request.user.is_superuser:
+            serializer.save()
+        else:
+            serializer.save(owner=self.request.user)
+
+
+class VehicleDetail(VehicleQueryMixin, generics.RetrieveUpdateDestroyAPIView):
+    pass

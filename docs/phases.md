@@ -9,8 +9,8 @@ Customer registration, session login/logout, CSRF protection, customer/vendor ro
 ## Phase 2 — COMPLETE
 Superusers manage hotel records and assignments; assigned hotel owners manage their hotel images and rooms, prices, images and manual availability. Backend ownership, upload and CSRF tests pass. Date-based availability and customer browsing are deferred to Phases 5 and 4.
 
-## Phase 3 — NOT STARTED
-Acceptance: vehicle management, images, normal/off-road prices, owner enforcement and tests.
+## Phase 3 — COMPLETE
+Vehicle owners manage their own listings, images, condition, seating, daily road and off-road prices and manual availability; superusers can manage and reassign all vehicles. Backend ownership, validation, image and CSRF tests pass. Customer browsing and date-based rentals are deferred to Phases 4 and 5.
 
 ## Phase 4 — NOT STARTED
 Acceptance: customer hotel and vehicle listing, search, filtering and detail pages connected to APIs.

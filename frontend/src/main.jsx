@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
 import './style.css'
 import HotelManager from './HotelManager'
+import VehicleManager from './VehicleManager'
 
 function csrfToken() {
   return document.cookie.split('; ').find(part => part.startsWith('csrftoken='))?.split('=')[1] || ''
@@ -41,7 +42,7 @@ function Protected({ user, children }) {
 function Dashboard({ user }) {
   const [message, setMessage] = useState('Checking access…')
   useEffect(() => { request('dashboard/').then(() => setMessage('Your account is ready. Booking features are coming in later phases.')).catch(err => setMessage(err.message)) }, [])
-  return <section><h1>Welcome, {user.username}</h1><p>Account role: {user.role.replaceAll('_', ' ')}</p><p role="status">{message}</p>{['hotel_owner', 'super_admin'].includes(user.role) && <Link to="/manage-hotels">Manage hotels and rooms</Link>}</section>
+  return <section><h1>Welcome, {user.username}</h1><p>Account role: {user.role.replaceAll('_', ' ')}</p><p role="status">{message}</p>{['hotel_owner', 'super_admin'].includes(user.role) && <p><Link to="/manage-hotels">Manage hotels and rooms</Link></p>}{['vehicle_owner', 'super_admin'].includes(user.role) && <p><Link to="/manage-vehicles">Manage vehicles</Link></p>}</section>
 }
 
 function App() {
@@ -60,6 +61,7 @@ function App() {
     <Route path="/register" element={user ? <Navigate to="/dashboard" replace /> : <AuthForm key="register" register onUser={setUser} />} />
     <Route path="/dashboard" element={<Protected user={user}><Dashboard user={user} /></Protected>} />
     <Route path="/manage-hotels" element={<Protected user={user}>{user && ['hotel_owner', 'super_admin'].includes(user.role) ? <HotelManager user={user} /> : <section><h1>Access denied</h1></section>}</Protected>} />
+    <Route path="/manage-vehicles" element={<Protected user={user}>{user && ['vehicle_owner', 'super_admin'].includes(user.role) ? <VehicleManager user={user} /> : <section><h1>Access denied</h1></section>}</Protected>} />
     <Route path="*" element={<section><h1>Page not found</h1><Link to="/">Go home</Link></section>} />
   </Routes></main></>
 }
