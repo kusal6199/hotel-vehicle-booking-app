@@ -17,8 +17,18 @@ Hotel management uses session authentication and the same CSRF header for writes
 - `GET /api/hotels/` lists accessible hotels; superusers can `POST` a hotel with name, location, optional description, active hotel-owner user ID as `owner`, and optional image.
 - `GET /api/hotels/<id>/` retrieves an accessible hotel. Superusers may `PATCH` its details or owner and `DELETE` it; assigned owners may `PATCH` only its image and cannot delete it.
 - `GET` or `POST /api/hotels/<id>/rooms/` lists or creates rooms. `GET`, `PATCH`, `PUT` or `DELETE /api/hotels/<id>/rooms/<room-id>/` manages a room belonging to that hotel. Fields: name, optional description, positive capacity, positive `price_per_night` with two decimal places, `is_available` and optional image.
-- Uploads accept JPEG or PNG, at most 5 MB and 16 megapixels; sanitized PNG files are returned via `image_url`. No public listing API or date-based availability is implemented yet.
+- Uploads accept JPEG or PNG, at most 5 MB and 16 megapixels; sanitized PNG files are returned via `image_url`. Date-based availability is not implemented yet.
 
 Vehicle management uses the same session and CSRF protection. `GET /api/vehicles/` lists the authenticated vehicle owner's records, or all records for a superuser. `POST /api/vehicles/` creates a vehicle; owners are assigned automatically, while a superuser supplies an active vehicle-owner user ID as `owner`. `GET`, `PATCH`, `PUT` and `DELETE /api/vehicles/<id>/` manage an accessible vehicle. Owners cannot reassign vehicles; a superuser may. Inaccessible vehicles return 404.
 
 Fields are name, location, optional description, condition (`new`, `excellent`, `good` or `fair`), positive seating_capacity, positive Decimal road_price_per_day, off_road_price_per_day strictly greater than the road price, is_available, and optional image. Prices are per day. JSON or multipart is accepted; images follow the hotel upload rules. Availability is a manual flag, not a date-based booking check.
+
+
+Public catalog endpoints require no login and accept GET only. Lists return `count`, `next`, `previous` and `results`, with 12 results per page; pass `page` to navigate.
+
+- `GET /api/browse/hotels/`: optional case-insensitive `location`, minimum `guests` per room and `max_price` per night. Capacity and price must match the same manually available room. The displayed `min_price` is the lowest manually available room price at the hotel regardless of filters, or null if none. Hotels without available rooms remain visible without room filters.
+- `GET /api/browse/hotels/<id>/`: public hotel details and manually available rooms.
+- `GET /api/browse/vehicles/`: optional case-insensitive `location`, minimum `seats`, `max_price` for the road rate per day and `condition`. Only manually available vehicles are returned.
+- `GET /api/browse/vehicles/<id>/`: public vehicle details, including the owner username and both daily rates.
+
+Only listings owned by active users with the corresponding vendor role are public. Invalid filters return 400. The available flag is not a date-based booking guarantee.

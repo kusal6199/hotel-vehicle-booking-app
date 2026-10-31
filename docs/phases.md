@@ -12,8 +12,8 @@ Superusers manage hotel records and assignments; assigned hotel owners manage th
 ## Phase 3 — COMPLETE
 Vehicle owners manage their own listings, images, condition, seating, daily road and off-road prices and manual availability; superusers can manage and reassign all vehicles. Backend ownership, validation, image and CSRF tests pass. Customer browsing and date-based rentals are deferred to Phases 4 and 5.
 
-## Phase 4 — NOT STARTED
-Acceptance: customer hotel and vehicle listing, search, filtering and detail pages connected to APIs.
+## Phase 4 — COMPLETE
+Public read-only hotel and vehicle listing and detail APIs and React pages provide location search, capacity and price filters, vehicle condition filtering and pagination. Manual availability is shown without claiming date-based booking availability; reservations remain Phase 5.
 
 ## Phase 5 — NOT STARTED
 Acceptance: both booking engines, validated dates, 15-minute holds, expiration, statuses, overlap protection and tests, with documented SQLite concurrency limitations.

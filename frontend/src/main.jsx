@@ -4,6 +4,7 @@ import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
 import './style.css'
 import HotelManager from './HotelManager'
 import VehicleManager from './VehicleManager'
+import { CatalogDetail, CatalogList } from './Catalog'
 
 function csrfToken() {
   return document.cookie.split('; ').find(part => part.startsWith('csrftoken='))?.split('=')[1] || ''
@@ -55,8 +56,12 @@ function App() {
   }
   if (loading) return <main><p role="status">Loading…</p></main>
   if (error && !user) return <main><p role="alert">{error}</p></main>
-  return <><header><nav aria-label="Main navigation"><Link to="/">Hotel &amp; Vehicle Booking</Link><div>{user ? <><Link to="/dashboard">Dashboard</Link><button onClick={signOut}>Sign out</button></> : <><Link to="/login">Sign in</Link><Link to="/register">Register</Link></>}</div></nav></header><main>{error && <p role="alert">{error}</p>}<Routes>
-    <Route path="/" element={<section><h1>Hotel and Vehicle Booking</h1><p>Find your next stay or ride. Browsing and booking are coming soon.</p>{user ? <Link to="/dashboard">Go to dashboard</Link> : <Link to="/register">Create an account</Link>}</section>} />
+  return <><header><nav aria-label="Main navigation"><Link to="/">Hotel &amp; Vehicle Booking</Link><div><Link to="/hotels">Hotels</Link><Link to="/vehicles">Vehicles</Link>{user ? <><Link to="/dashboard">Dashboard</Link><button onClick={signOut}>Sign out</button></> : <><Link to="/login">Sign in</Link><Link to="/register">Register</Link></>}</div></nav></header><main>{error && <p role="alert">{error}</p>}<Routes>
+    <Route path="/" element={<section><h1>Hotel and Vehicle Booking</h1><p>Explore hotels and vehicles by location, capacity and price.</p><p><Link to="/hotels">Browse hotels</Link> · <Link to="/vehicles">Browse vehicles</Link></p><p>Reservations will be available in a later phase.</p>{user ? <Link to="/dashboard">Go to dashboard</Link> : <Link to="/register">Create an account</Link>}</section>} />
+    <Route path="/hotels" element={<CatalogList type="hotels" />} />
+    <Route path="/hotels/:id" element={<CatalogDetail type="hotels" />} />
+    <Route path="/vehicles" element={<CatalogList type="vehicles" />} />
+    <Route path="/vehicles/:id" element={<CatalogDetail type="vehicles" />} />
     <Route path="/login" element={user ? <Navigate to="/dashboard" replace /> : <AuthForm key="login" onUser={setUser} />} />
     <Route path="/register" element={user ? <Navigate to="/dashboard" replace /> : <AuthForm key="register" register onUser={setUser} />} />
     <Route path="/dashboard" element={<Protected user={user}><Dashboard user={user} /></Protected>} />
