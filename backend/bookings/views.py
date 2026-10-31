@@ -25,7 +25,7 @@ class BookingList(generics.ListAPIView):
 
     def get_queryset(self):
         user = self.request.user
-        queryset = Booking.objects.select_related("customer", "room__hotel", "vehicle").order_by("-created_at", "-id")
+        queryset = Booking.objects.select_related("customer", "room__hotel", "vehicle", "payment__refund").order_by("-created_at", "-id")
         if user.is_superuser:
             return queryset
         if user.role == User.Role.CUSTOMER:

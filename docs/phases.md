@@ -24,8 +24,8 @@ Vehicle booking participants can exchange messages and propose, counter, reject 
 ## Interim — Super admin usability improvement
 React administration provides superuser overview, account and vendor management, owner selection by username, listing management and reservation access. This does not change the remaining phase sequence.
 
-## Phase 7 — NOT STARTED
-Acceptance: simulated payments, duplicate prevention, cancellation and refunds with exact boundary and financial tests.
+## Phase 7 — COMPLETE
+Simulated payment confirms active holds; customer cancellation records simulated refunds with exact boundary and Decimal rounding rules. Duplicate actions, CSRF, ownership and SQLite contention are tested. No real money is processed.
 
 ## Phase 8 — NOT STARTED
 Acceptance: ratings and reviews for completed bookings, ownership and uniqueness enforcement, averages and tests.

@@ -5,6 +5,7 @@ from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from rest_framework import serializers
 
+from payments.serializers import PaymentSerializer
 from .models import Booking
 
 
@@ -42,10 +43,11 @@ class BookingSerializer(serializers.ModelSerializer):
     status = serializers.SerializerMethodField()
     resource_name = serializers.SerializerMethodField()
     customer_name = serializers.CharField(source="customer.username", read_only=True)
+    payment = PaymentSerializer(read_only=True, allow_null=True)
 
     class Meta:
         model = Booking
-        fields = ("id", "customer_name", "room", "vehicle", "resource_name", "road_type", "start_at", "end_at", "created_at", "expires_at", "status", "unit_price", "total_price")
+        fields = ("id", "customer_name", "room", "vehicle", "resource_name", "road_type", "start_at", "end_at", "created_at", "expires_at", "status", "unit_price", "total_price", "payment")
         read_only_fields = fields
 
     def get_status(self, obj):

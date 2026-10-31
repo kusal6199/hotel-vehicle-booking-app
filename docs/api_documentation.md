@@ -41,7 +41,7 @@ Bookings use session authentication; writes require `X-CSRFToken`. Only customer
 - Start must be in the future, end after start, and duration at most 365 days. Unavailable resources or overlapping active reservations return 409; nonexistent resources return 404. SQLite lock contention returns retryable 503.
 - `GET /api/bookings/` is paginated at 25; `GET /api/bookings/<id>/` is scoped to the customer, current listing owner or superuser. Unpaid elapsed holds are reported as `EXPIRED`, even before persistence. `expire_reservations` persists expired holds, and new reservations also persist expired holds on the same resource. There is no background scheduler.
 
-Status values are RESERVED, CONFIRMED, CANCELLED, COMPLETED and EXPIRED. Phase 5 creates RESERVED and expires elapsed holds; no public endpoint can arbitrarily change status. Confirmation, payment, paid cancellation and refunds are Phase 7. Existing booking history prevents deleting its hotel, room or vehicle; management endpoints return 409.
+Status values are RESERVED, CONFIRMED, CANCELLED, COMPLETED and EXPIRED. Phase 5 creates RESERVED and expires elapsed holds; no public endpoint can arbitrarily change status. Demo payment confirms an active hold; eligible customer cancellation and simulated refunds are available. COMPLETED transitions remain for later work. Existing booking history prevents deleting its hotel, room or vehicle; management endpoints return 409.
 
 
 Vehicle booking conversations require an authenticated customer or the currently assigned vehicle owner; writes use session CSRF. They are private to the participants, including from superusers. Initiation is idempotent per booking and owner.
@@ -55,3 +55,12 @@ Responses use 404 for inaccessible conversations, 403 for responding to one's ow
 
 
 Administration endpoints require a superuser session and CSRF for writes. `GET /api/administration/overview/` returns dashboard counts. `GET /api/administration/users/` accepts `search`, `role` and `status`; `role=hotel_owner` or `vehicle_owner` with `eligible=true` returns active, non-superuser owner candidates. Responses contain only ID, username, email, effective role and active status. `POST /api/administration/users/` creates a vendor with username, optional email, password1, password2 and a hotel_owner or vehicle_owner role. `PATCH /api/administration/users/<id>/` accepts role or is_active for non-superusers; reassign listings before changing an owner's role. Passwords and privilege flags are never returned. Existing hotel and vehicle management responses also include the read-only `owner_name`.
+
+
+Demo payment and cancellation require the booking customer and session CSRF. Both POSTs accept an empty JSON object only; they reject client-supplied amounts, card details or other fields.
+
+- `POST /api/bookings/<id>/demo-payment/` records one simulated payment for the server-stored total and changes an unexpired RESERVED booking to CONFIRMED. A repeated payment or ineligible state returns 409.
+- `POST /api/bookings/<id>/cancel/` cancels an unexpired unpaid hold without a payment/refund, or a CONFIRMED demo-paid booking strictly before its start with one simulated refund. More than one hour before start the fee is 0%; at exactly one hour before start through just before start it is 5%. The fee uses Decimal ROUND_HALF_UP to two places and the refund is the recorded payment minus that fee. At or after the start, expired holds, repeated cancellations and other invalid states return 409.
+- Booking list and detail responses include `payment` (null or the amount and time) and its `refund` (null or amount, fee and time). Access remains scoped to the booking customer, current listing owner or superuser.
+
+No real money, card or payment credentials are handled. SQLite contention returns 503; direct database writes outside the service are not protected by the workflow.

@@ -1,5 +1,5 @@
 # Architecture
-Planned modular Django monolith with SQLite and a React SPA. The current application provides a health endpoint, session authentication, hotel/room and vehicle management, and public read-only catalog APIs an unpaid booking engine and database-backed vehicle reservation conversations with polling. Vite proxies `/api` to Django during development. Django sessions and CSRF protect authentication; React uses the same-origin Vite proxy. Django apps currently own accounts, hotels, vehicles, bookings and negotiations; future apps will provide payments and reviews. Booking workflows and authorization will be documented as implemented.
+Planned modular Django monolith with SQLite and a React SPA. The current application provides a health endpoint, session authentication, hotel/room and vehicle management, and public read-only catalog APIs a booking engine, simulated payments and database-backed vehicle reservation conversations with polling. Vite proxies `/api` to Django during development. Django sessions and CSRF protect authentication; React uses the same-origin Vite proxy. Django apps currently own accounts, hotels, vehicles, bookings, negotiations and simulated payments; reviews remain planned. Booking workflows and authorization will be documented as implemented.
 
 ```mermaid
 graph LR
