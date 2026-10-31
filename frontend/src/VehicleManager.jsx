@@ -46,7 +46,7 @@ export default function VehicleManager({ user }) {
     if (!window.confirm(`Delete ${vehicle.name}?`)) return
     try { await api(`${vehicle.id}/`, 'DELETE'); reload() } catch (err) { setError(err.message) }
   }
-  return <section><h1>Manage vehicles</h1><p>Availability is a manual setting. Date-based rentals will be added later.</p>
+  return <section><h1>Manage vehicles</h1><p>Availability is a manual setting. Reservations also check the requested dates.</p>
     {error && <p role="alert">{error}</p>}
     <VehicleForm key={editing?.id || `new-${version}`} vehicle={editing} admin={admin} onDone={reload} onCancel={() => setEditing(null)} />
     <h2>Vehicles</h2>{vehicles === null ? <p role="status">Loading vehicles…</p> : vehicles.length === 0 ? <p>No vehicles yet.</p> : vehicles.map(vehicle => <article className="room-card" key={vehicle.id}>

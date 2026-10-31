@@ -5,6 +5,7 @@ import './style.css'
 import HotelManager from './HotelManager'
 import VehicleManager from './VehicleManager'
 import { CatalogDetail, CatalogList } from './Catalog'
+import { BookingList } from './Bookings'
 
 function csrfToken() {
   return document.cookie.split('; ').find(part => part.startsWith('csrftoken='))?.split('=')[1] || ''
@@ -42,8 +43,8 @@ function Protected({ user, children }) {
 
 function Dashboard({ user }) {
   const [message, setMessage] = useState('Checking access…')
-  useEffect(() => { request('dashboard/').then(() => setMessage('Your account is ready. Booking features are coming in later phases.')).catch(err => setMessage(err.message)) }, [])
-  return <section><h1>Welcome, {user.username}</h1><p>Account role: {user.role.replaceAll('_', ' ')}</p><p role="status">{message}</p>{['hotel_owner', 'super_admin'].includes(user.role) && <p><Link to="/manage-hotels">Manage hotels and rooms</Link></p>}{['vehicle_owner', 'super_admin'].includes(user.role) && <p><Link to="/manage-vehicles">Manage vehicles</Link></p>}</section>
+  useEffect(() => { request('dashboard/').then(() => setMessage('Your account is ready. View your relevant bookings below.')).catch(err => setMessage(err.message)) }, [])
+  return <section><h1>Welcome, {user.username}</h1><p>Account role: {user.role.replaceAll('_', ' ')}</p><p role="status">{message}</p><p><Link to="/bookings">View bookings</Link></p>{['hotel_owner', 'super_admin'].includes(user.role) && <p><Link to="/manage-hotels">Manage hotels and rooms</Link></p>}{['vehicle_owner', 'super_admin'].includes(user.role) && <p><Link to="/manage-vehicles">Manage vehicles</Link></p>}</section>
 }
 
 function App() {
@@ -57,13 +58,14 @@ function App() {
   if (loading) return <main><p role="status">Loading…</p></main>
   if (error && !user) return <main><p role="alert">{error}</p></main>
   return <><header><nav aria-label="Main navigation"><Link to="/">Hotel &amp; Vehicle Booking</Link><div><Link to="/hotels">Hotels</Link><Link to="/vehicles">Vehicles</Link>{user ? <><Link to="/dashboard">Dashboard</Link><button onClick={signOut}>Sign out</button></> : <><Link to="/login">Sign in</Link><Link to="/register">Register</Link></>}</div></nav></header><main>{error && <p role="alert">{error}</p>}<Routes>
-    <Route path="/" element={<section><h1>Hotel and Vehicle Booking</h1><p>Explore hotels and vehicles by location, capacity and price.</p><p><Link to="/hotels">Browse hotels</Link> · <Link to="/vehicles">Browse vehicles</Link></p><p>Reservations will be available in a later phase.</p>{user ? <Link to="/dashboard">Go to dashboard</Link> : <Link to="/register">Create an account</Link>}</section>} />
+    <Route path="/" element={<section><h1>Hotel and Vehicle Booking</h1><p>Explore hotels and vehicles by location, capacity and price.</p><p><Link to="/hotels">Browse hotels</Link> · <Link to="/vehicles">Browse vehicles</Link></p><p>Make a short unpaid reservation from a listing detail page.</p>{user ? <Link to="/dashboard">Go to dashboard</Link> : <Link to="/register">Create an account</Link>}</section>} />
     <Route path="/hotels" element={<CatalogList type="hotels" />} />
-    <Route path="/hotels/:id" element={<CatalogDetail type="hotels" />} />
+    <Route path="/hotels/:id" element={<CatalogDetail type="hotels" user={user} />} />
     <Route path="/vehicles" element={<CatalogList type="vehicles" />} />
-    <Route path="/vehicles/:id" element={<CatalogDetail type="vehicles" />} />
+    <Route path="/vehicles/:id" element={<CatalogDetail type="vehicles" user={user} />} />
     <Route path="/login" element={user ? <Navigate to="/dashboard" replace /> : <AuthForm key="login" onUser={setUser} />} />
     <Route path="/register" element={user ? <Navigate to="/dashboard" replace /> : <AuthForm key="register" register onUser={setUser} />} />
+    <Route path="/bookings" element={<Protected user={user}><BookingList /></Protected>} />
     <Route path="/dashboard" element={<Protected user={user}><Dashboard user={user} /></Protected>} />
     <Route path="/manage-hotels" element={<Protected user={user}>{user && ['hotel_owner', 'super_admin'].includes(user.role) ? <HotelManager user={user} /> : <section><h1>Access denied</h1></section>}</Protected>} />
     <Route path="/manage-vehicles" element={<Protected user={user}>{user && ['vehicle_owner', 'super_admin'].includes(user.role) ? <VehicleManager user={user} /> : <section><h1>Access denied</h1></section>}</Protected>} />

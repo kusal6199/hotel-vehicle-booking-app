@@ -15,8 +15,8 @@ Vehicle owners manage their own listings, images, condition, seating, daily road
 ## Phase 4 — COMPLETE
 Public read-only hotel and vehicle listing and detail APIs and React pages provide location search, capacity and price filters, vehicle condition filtering and pagination. Manual availability is shown without claiming date-based booking availability; reservations remain Phase 5.
 
-## Phase 5 — NOT STARTED
-Acceptance: both booking engines, validated dates, 15-minute holds, expiration, statuses, overlap protection and tests, with documented SQLite concurrency limitations.
+## Phase 5 — COMPLETE
+Customers can reserve rooms and vehicles, with validated dates, Decimal price snapshots, temporary holds, expiration, scoped booking history and SQLite-compatible overlap checks. Payment confirmation, paid cancellation/refunds and their transitions are deferred to Phase 7.
 
 ## Phase 6 — NOT STARTED
 Acceptance: participant-only messaging and fare offer, counteroffer, acceptance and history workflows with tests.

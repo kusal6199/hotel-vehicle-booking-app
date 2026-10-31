@@ -1,6 +1,8 @@
+from django.db.models.deletion import ProtectedError
 from rest_framework import generics, permissions
 
 from accounts.models import User
+from bookings.services import ProtectedListing
 from .models import Vehicle
 from .serializers import VehicleSerializer
 
@@ -30,4 +32,8 @@ class VehicleList(VehicleQueryMixin, generics.ListCreateAPIView):
 
 
 class VehicleDetail(VehicleQueryMixin, generics.RetrieveUpdateDestroyAPIView):
-    pass
+    def perform_destroy(self, instance):
+        try:
+            instance.delete()
+        except ProtectedError as exc:
+            raise ProtectedListing() from exc

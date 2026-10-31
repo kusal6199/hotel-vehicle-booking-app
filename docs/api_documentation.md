@@ -17,11 +17,11 @@ Hotel management uses session authentication and the same CSRF header for writes
 - `GET /api/hotels/` lists accessible hotels; superusers can `POST` a hotel with name, location, optional description, active hotel-owner user ID as `owner`, and optional image.
 - `GET /api/hotels/<id>/` retrieves an accessible hotel. Superusers may `PATCH` its details or owner and `DELETE` it; assigned owners may `PATCH` only its image and cannot delete it.
 - `GET` or `POST /api/hotels/<id>/rooms/` lists or creates rooms. `GET`, `PATCH`, `PUT` or `DELETE /api/hotels/<id>/rooms/<room-id>/` manages a room belonging to that hotel. Fields: name, optional description, positive capacity, positive `price_per_night` with two decimal places, `is_available` and optional image.
-- Uploads accept JPEG or PNG, at most 5 MB and 16 megapixels; sanitized PNG files are returned via `image_url`. Date-based availability is not implemented yet.
+- Uploads accept JPEG or PNG, at most 5 MB and 16 megapixels; sanitized PNG files are returned via `image_url`. Reservation creation checks date-based overlap; catalog availability remains a manual flag.
 
 Vehicle management uses the same session and CSRF protection. `GET /api/vehicles/` lists the authenticated vehicle owner's records, or all records for a superuser. `POST /api/vehicles/` creates a vehicle; owners are assigned automatically, while a superuser supplies an active vehicle-owner user ID as `owner`. `GET`, `PATCH`, `PUT` and `DELETE /api/vehicles/<id>/` manage an accessible vehicle. Owners cannot reassign vehicles; a superuser may. Inaccessible vehicles return 404.
 
-Fields are name, location, optional description, condition (`new`, `excellent`, `good` or `fair`), positive seating_capacity, positive Decimal road_price_per_day, off_road_price_per_day strictly greater than the road price, is_available, and optional image. Prices are per day. JSON or multipart is accepted; images follow the hotel upload rules. Availability is a manual flag, not a date-based booking check.
+Fields are name, location, optional description, condition (`new`, `excellent`, `good` or `fair`), positive seating_capacity, positive Decimal road_price_per_day, off_road_price_per_day strictly greater than the road price, is_available, and optional image. Prices are per day. JSON or multipart is accepted; images follow the hotel upload rules. The listing flag is manual; reservation creation checks date-based overlap.
 
 
 Public catalog endpoints require no login and accept GET only. Lists return `count`, `next`, `previous` and `results`, with 12 results per page; pass `page` to navigate.
@@ -32,3 +32,13 @@ Public catalog endpoints require no login and accept GET only. Lists return `cou
 - `GET /api/browse/vehicles/<id>/`: public vehicle details, including the owner username and both daily rates.
 
 Only listings owned by active users with the corresponding vendor role are public. Invalid filters return 400. The available flag is not a date-based booking guarantee.
+
+
+Bookings use session authentication; writes require `X-CSRFToken`. Only customers may create reservations. Prices, ownership, status and expiry are server-controlled; client-supplied price or status fields are ignored.
+
+- `POST /api/bookings/hotel/`: `room_id`, `check_in` and `check_out` as ISO dates. Both boundaries are 14:00 Kathmandu, with checkout exclusive. Price is nightly rate times nights.
+- `POST /api/bookings/vehicle/`: `vehicle_id`, ISO `start_at` and `end_at` with UTC offset, and `road_type` (`road` or `off_road`). Each started 24-hour period is charged as a day.
+- Start must be in the future, end after start, and duration at most 365 days. Unavailable resources or overlapping active reservations return 409; nonexistent resources return 404. SQLite lock contention returns retryable 503.
+- `GET /api/bookings/` is paginated at 25; `GET /api/bookings/<id>/` is scoped to the customer, current listing owner or superuser. Unpaid elapsed holds are reported as `EXPIRED`, even before persistence. `expire_reservations` persists expired holds, and new reservations also persist expired holds on the same resource. There is no background scheduler.
+
+Status values are RESERVED, CONFIRMED, CANCELLED, COMPLETED and EXPIRED. Phase 5 creates RESERVED and expires elapsed holds; no public endpoint can arbitrarily change status. Confirmation, payment, paid cancellation and refunds are Phase 7. Existing booking history prevents deleting its hotel, room or vehicle; management endpoints return 409.

@@ -73,7 +73,7 @@ export default function HotelManager({ user }) {
     if (!data.get('image')?.size) data.delete('image')
     try { await api('', 'POST', data); form.reset(); refresh() } catch (err) { setError(err.message) }
   }
-  return <section><h1>Manage hotels and rooms</h1><p>Room availability is a manual setting. Date-based reservations will be added later.</p>
+  return <section><h1>Manage hotels and rooms</h1><p>Room availability is a manual setting. Reservations also check the requested dates.</p>
     {admin && <form onSubmit={createHotel} className="management-form"><h2>Add hotel</h2><label>Hotel name<input name="name" maxLength="150" required /></label><label>Location<input name="location" maxLength="200" required /></label><label>Description<textarea name="description" maxLength="3000" /></label><label>Hotel owner user ID<input name="owner" type="number" min="1" required /></label><label>Hotel image (JPEG or PNG, up to 5 MB)<input name="image" type="file" accept="image/jpeg,image/png" /></label><button>Add hotel</button></form>}
     {error && <p role="alert">{error}</p>}{hotels === null ? <p role="status">Loading hotels…</p> : hotels.length ? hotels.map(hotel => <HotelDetails key={hotel.id} hotel={hotel} admin={admin} refresh={refresh} />) : <p>No hotels assigned.</p>}
   </section>

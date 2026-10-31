@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { ReservationForm } from './Bookings'
 
 function useCatalog(url) {
   const [state, setState] = useState({ url: '', loading: true, data: null, error: '' })
@@ -58,13 +59,12 @@ export function CatalogList({ type }) {
   </section>
 }
 
-export function CatalogDetail({ type }) {
+export function CatalogDetail({ type, user }) {
   const { id } = useParams()
   const state = useCatalog(`/api/browse/${type}/${id}/`)
   const hotels = type === 'hotels'
   return <section><p><Link to={`/${type}`}>Back to {type}</Link></p>{state.loading ? <p role="status">Loading details…</p> : state.error ? <p role="alert">{state.error}</p> : <>
     <h1>{state.data.name}</h1><p>{state.data.location}</p><ListingImage item={state.data} />{state.data.description && <p>{state.data.description}</p>}
-    {hotels ? <><h2>Rooms</h2><p>Availability is set by the owner and does not reflect specific dates.</p>{state.data.rooms.length ? state.data.rooms.map(room => <article className="room-card" key={room.id}><h3>{room.name}</h3><ListingImage item={room} />{room.description && <p>{room.description}</p>}<p>Capacity: {room.capacity} · {room.price_per_night} per night</p></article>) : <p>No rooms currently listed as available.</p>}</> : <><p>Owner: {state.data.owner_name}</p><p>Condition: {state.data.condition} · Seats: {state.data.seating_capacity}</p><p>Road: {state.data.road_price_per_day} per day · Off-road: {state.data.off_road_price_per_day} per day</p><p>Availability is set by the owner and does not reflect specific dates.</p></>}
-    <p>Reservations will be available in a later phase.</p>
+    {hotels ? <><h2>Rooms</h2><p>Availability is set by the owner and does not reflect specific dates.</p>{state.data.rooms.length ? state.data.rooms.map(room => <article className="room-card" key={room.id}><h3>{room.name}</h3><ListingImage item={room} />{room.description && <p>{room.description}</p>}<p>Capacity: {room.capacity} · {room.price_per_night} per night</p><ReservationForm user={user} type="hotel" id={room.id} /></article>) : <p>No rooms currently listed as available.</p>}</> : <><p>Owner: {state.data.owner_name}</p><p>Condition: {state.data.condition} · Seats: {state.data.seating_capacity}</p><p>Road: {state.data.road_price_per_day} per day · Off-road: {state.data.off_road_price_per_day} per day</p><p>Availability is set by the owner; the reservation checks the requested dates.</p><ReservationForm user={user} type="vehicle" id={state.data.id} /></>}
   </>}</section>
 }

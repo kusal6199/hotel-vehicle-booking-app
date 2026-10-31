@@ -1,10 +1,12 @@
 from collections.abc import Mapping
 
 from django.shortcuts import get_object_or_404
+from django.db.models.deletion import ProtectedError
 from rest_framework import generics, permissions
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from accounts.models import User
+from bookings.services import ProtectedListing
 from .models import Hotel, Room
 from .serializers import HotelSerializer, RoomSerializer
 
@@ -50,7 +52,10 @@ class HotelDetail(generics.RetrieveUpdateDestroyAPIView):
     def perform_destroy(self, instance):
         if not self.request.user.is_superuser:
             raise PermissionDenied("Only a super admin can delete hotels.")
-        instance.delete()
+        try:
+            instance.delete()
+        except ProtectedError as exc:
+            raise ProtectedListing() from exc
 
 
 class HotelRoomMixin:
@@ -75,4 +80,8 @@ class RoomList(HotelRoomMixin, generics.ListCreateAPIView):
 
 
 class RoomDetail(HotelRoomMixin, generics.RetrieveUpdateDestroyAPIView):
-    pass
+    def perform_destroy(self, instance):
+        try:
+            instance.delete()
+        except ProtectedError as exc:
+            raise ProtectedListing() from exc

@@ -1,0 +1,67 @@
+from rest_framework import generics, permissions, status
+from rest_framework.pagination import PageNumberPagination
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from accounts.models import User
+from .models import Booking
+from .serializers import BookingSerializer, HotelRequest, VehicleRequest
+from .services import reserve
+
+
+class CustomerOnly(permissions.BasePermission):
+    def has_permission(self, request, view):
+        return request.user.is_authenticated and request.user.role == User.Role.CUSTOMER and not request.user.is_superuser
+
+
+class BookingPagination(PageNumberPagination):
+    page_size = 25
+
+
+class BookingList(generics.ListAPIView):
+    permission_classes = [permissions.IsAuthenticated]
+    serializer_class = BookingSerializer
+    pagination_class = BookingPagination
+
+    def get_queryset(self):
+        user = self.request.user
+        queryset = Booking.objects.select_related("customer", "room__hotel", "vehicle").order_by("-created_at", "-id")
+        if user.is_superuser:
+            return queryset
+        if user.role == User.Role.CUSTOMER:
+            return queryset.filter(customer=user)
+        if user.role == User.Role.HOTEL_OWNER:
+            return queryset.filter(room__hotel__owner=user)
+        if user.role == User.Role.VEHICLE_OWNER:
+            return queryset.filter(vehicle__owner=user)
+        return queryset.none()
+
+
+class BookingDetail(generics.RetrieveAPIView):
+    permission_classes = [permissions.IsAuthenticated]
+    serializer_class = BookingSerializer
+
+    def get_queryset(self):
+        return BookingList.get_queryset(self)
+
+
+class HotelBooking(APIView):
+    permission_classes = [CustomerOnly]
+
+    def post(self, request):
+        form = HotelRequest(data=request.data)
+        form.is_valid(raise_exception=True)
+        data = form.validated_data
+        booking = reserve(customer=request.user, kind="room", resource_id=data["room_id"], start_at=data["start_at"], end_at=data["end_at"])
+        return Response(BookingSerializer(booking).data, status=status.HTTP_201_CREATED)
+
+
+class VehicleBooking(APIView):
+    permission_classes = [CustomerOnly]
+
+    def post(self, request):
+        form = VehicleRequest(data=request.data)
+        form.is_valid(raise_exception=True)
+        data = form.validated_data
+        booking = reserve(customer=request.user, kind="vehicle", resource_id=data["vehicle_id"], start_at=data["start_at"], end_at=data["end_at"], road_type=data["road_type"])
+        return Response(BookingSerializer(booking).data, status=status.HTTP_201_CREATED)
