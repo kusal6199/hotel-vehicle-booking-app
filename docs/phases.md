@@ -6,8 +6,8 @@ Acceptance: environment and Git inspected; scaffold, SQLite, API proxy, instruct
 ## Phase 1 — COMPLETE
 Customer registration, session login/logout, CSRF protection, customer/vendor roles, superuser access, server-side role checks, protected React dashboard route and authentication/security tests are implemented. Vendor object ownership and full dashboards arrive in later phases.
 
-## Phase 2 — NOT STARTED
-Acceptance: hotel and room management, images and assigned-owner enforcement, with backend tests.
+## Phase 2 — COMPLETE
+Superusers manage hotel records and assignments; assigned hotel owners manage their hotel images and rooms, prices, images and manual availability. Backend ownership, upload and CSRF tests pass. Date-based availability and customer browsing are deferred to Phases 5 and 4.
 
 ## Phase 3 — NOT STARTED
 Acceptance: vehicle management, images, normal/off-road prices, owner enforcement and tests.

@@ -23,3 +23,5 @@ cd backend
 In a second terminal: `cd frontend && npm install && npm run dev`. Open the URL printed by Vite. The SQLite database is created by migrations. Demo data is planned for Phase 10.
 
 To manage roles, create a Django superuser with `../.venv/bin/python manage.py createsuperuser` from `backend/`, then use `/admin/`. New public registrations are customers; an authorized admin can assign vendor roles.
+
+For hotel management, assign a user the `hotel_owner` role in Django admin, note the user ID in the user list, then sign in as a superuser and use **Manage hotels and rooms** to create a hotel assigned to that ID. The owner can sign in and manage assigned rooms and images. Images are stored under ignored `backend/media/`; Vite proxies `/media` to Django while `DJANGO_DEBUG=1`. Replacing images or deleting records does not automatically remove old media files. Availability is a manual flag; booking and date conflicts are not yet implemented.

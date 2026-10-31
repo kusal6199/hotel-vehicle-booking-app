@@ -13,3 +13,12 @@ input, button { font: inherit; padding: .65rem; border: 1px solid #8ba0ad; borde
 button { background: #075a78; color: white; cursor: pointer; }
 button:disabled { opacity: .65; cursor: wait; }
 [role="alert"] { color: #a31919; }
+
+textarea { font: inherit; padding: .65rem; border: 1px solid #8ba0ad; border-radius: .3rem; min-height: 4rem; }
+.management-form { margin: 1.5rem 0; }
+.checkbox { display: flex; align-items: center; }
+.hotel-card { border-top: 1px solid #d5dfe5; margin-top: 2rem; padding-top: 1rem; }
+.room-card { border: 1px solid #d5dfe5; padding: 1rem; margin: .75rem 0; border-radius: .3rem; }
+.listing-image { max-width: 100%; width: 16rem; height: auto; display: block; margin: .75rem 0; }
+.actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+.danger { background: #873634; }

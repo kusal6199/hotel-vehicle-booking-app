@@ -1,5 +1,5 @@
 # Database design
-SQLite is configured and the initial accounts and Django migrations are applied. A minimal custom user extends Django’s AbstractUser. The role field stores customer, hotel owner or vehicle owner; Django’s is_superuser flag identifies super admins. Planned entities: users, hotels, individually bookable rooms, vehicles, bookings, payments, messages, offers and reviews. Relationships and constraints are provisional until implemented.
+SQLite is configured and the initial accounts and Django migrations are applied. A minimal custom user extends Django’s AbstractUser. The role field stores customer, hotel owner or vehicle owner; Django’s is_superuser flag identifies super admins. A hotel has one assigned owner (protected from user deletion), name, location, description and optional image. A room belongs to one hotel and has a name unique within that hotel, capacity, Decimal nightly price, manual availability and optional image. Database constraints require positive capacity and price. Room and hotel images are stored in local media files. Vehicles, bookings, payments, messages, offers and reviews remain planned; the diagram includes planned relationships.
 
 ```mermaid
 erDiagram
