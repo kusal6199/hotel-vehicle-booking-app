@@ -1,0 +1,23 @@
+# Local setup
+Requires Python 3.12+, Node.js and npm. From the project root:
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install -r backend/requirements.txt
+```
+
+Create a stable local secret once, without overwriting an existing `.env`:
+
+```sh
+.venv/bin/python -c 'import os, secrets; fd = os.open(".env", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600); os.write(fd, ("DJANGO_SECRET_KEY=" + secrets.token_urlsafe(50) + "\nDJANGO_DEBUG=1\n").encode()); os.close(fd)'
+```
+
+The root `.env` is ignored by Git. Settings read simple unquoted `KEY=value` lines for `DJANGO_SECRET_KEY` and `DJANGO_DEBUG` only; process environment variables take precedence. Keep the secret private and stable. If `.env` already exists, preserve it and configure these values as needed. Debug defaults to off if unspecified.
+
+```sh
+cd backend
+../.venv/bin/python manage.py migrate
+../.venv/bin/python manage.py runserver
+```
+
+In a second terminal: `cd frontend && npm install && npm run dev`. Open the URL printed by Vite. The SQLite database is created by migrations. Demo data is planned for Phase 10.

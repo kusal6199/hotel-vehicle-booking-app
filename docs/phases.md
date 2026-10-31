@@ -1,0 +1,36 @@
+# Phase roadmap
+
+## Phase 0 — COMPLETE
+Acceptance: environment and Git inspected; scaffold, SQLite, API proxy, instructions and documentation in place; dependencies installed; migrations, backend smoke tests, frontend lint/build and API proxy verified. Initial custom-user migration is applied; roles are deferred to Phase 1. The dependency audit has five moderate development-tool advisories; see testing.md. Git synchronization status is recorded in implementation_history.md.
+
+## Phase 1 — NOT STARTED
+Acceptance: custom roles and user model, customer registration, session login/logout with CSRF, server-side role authorization and authentication/security tests.
+
+## Phase 2 — NOT STARTED
+Acceptance: hotel and room management, images and assigned-owner enforcement, with backend tests.
+
+## Phase 3 — NOT STARTED
+Acceptance: vehicle management, images, normal/off-road prices, owner enforcement and tests.
+
+## Phase 4 — NOT STARTED
+Acceptance: customer hotel and vehicle listing, search, filtering and detail pages connected to APIs.
+
+## Phase 5 — NOT STARTED
+Acceptance: both booking engines, validated dates, 15-minute holds, expiration, statuses, overlap protection and tests, with documented SQLite concurrency limitations.
+
+## Phase 6 — NOT STARTED
+Acceptance: participant-only messaging and fare offer, counteroffer, acceptance and history workflows with tests.
+
+## Phase 7 — NOT STARTED
+Acceptance: simulated payments, duplicate prevention, cancellation and refunds with exact boundary and financial tests.
+
+## Phase 8 — NOT STARTED
+Acceptance: ratings and reviews for completed bookings, ownership and uniqueness enforcement, averages and tests.
+
+## Phase 9 — NOT STARTED
+Acceptance: customer and vendor dashboards, booking history, management workflows and basic admin reporting.
+
+## Phase 10 — NOT STARTED
+Acceptance: full integration and security testing, fixes, configurable demo data, UI cleanup, complete documentation and viva guide.
+
+Later phases have all tasks pending; split into documented subphases if needed. No other blockers identified yet.

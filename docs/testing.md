@@ -1,0 +1,5 @@
+# Testing
+
+2026-10-31 Phase 0: `../.venv/bin/python manage.py test` passed 3 tests (health endpoint, local environment override, custom user persistence and password hashing); `manage.py check` passed; `showmigrations` showed all existing migrations applied; `makemigrations --check --dry-run` found no changes. `npm run lint`, `npm run build`, and lint after build passed. A request to `/api/health/` through the running Vite proxy returned `{"status": "ok"}` from Django. These smoke checks do not verify future booking or authorization features.
+
+The first lint attempt found 124 errors in generated `dist` assets; ESLint now ignores that output. The sandbox initially blocked local listening; the proxy check passed with elevated permissions. `npm audit --json` initially failed sandbox DNS, then reported 5 moderate advisories in the ESLint/minimatch development dependency chain when run with network access. npm proposed an ESLint major-version change; no forced upgrade was applied. Reassess compatible fixes later. Earlier failed dependency installation attempts are recorded in implementation history.
