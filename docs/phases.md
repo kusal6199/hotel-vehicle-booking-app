@@ -32,8 +32,8 @@ Simulated payment confirms active holds; customer cancellation records simulated
 ### Phase 7.1A — COMPLETE
 Prospective 5% fee on all eligible paid cancellations, versioned server-side terms and explicit booking consent, with legacy records preserved. Basic terms and policy pages and an unchecked consent control are available. This subphase does not complete the broader redesign.
 
-### Phase 7.1B — NOT STARTED
-Acceptance: server-calculated booking and cancellation previews, step-by-step review, guest selection, reservation/payment summaries and cancellation confirmation with exact amounts.
+### Phase 7.1B — COMPLETE
+Customer booking now includes guest selection, server-calculated availability/price review, signed quote revalidation, terms acceptance, temporary reservation and receipt. Cancellation uses a server-calculated preview and confirmation dialog; payment and refund records remain simulated. Interactive UI verification is pending.
 
 ### Phase 7.1C — NOT STARTED
 Acceptance: responsive hotel and vehicle visual redesign, locally bundled licensed travel imagery and image-source documentation, without copying branding or unsupported amenities.

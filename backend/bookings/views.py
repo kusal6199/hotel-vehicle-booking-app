@@ -7,8 +7,8 @@ from rest_framework.views import APIView
 from accounts.models import User
 from .models import Booking
 from .policy import POLICY_VERSION, TERMS
-from .serializers import BookingSerializer, HotelRequest, VehicleRequest
-from .services import reserve
+from .serializers import BookingSerializer, HotelRequest, HotelPreviewRequest, VehicleRequest, VehiclePreviewRequest
+from .services import preview, reserve
 
 
 class CustomerOnly(permissions.BasePermission):
@@ -55,6 +55,26 @@ class CurrentPolicy(APIView):
         return Response({"version": POLICY_VERSION, "hold_minutes": settings.BOOKING_HOLD_MINUTES, "cancellation_fee_percent": 5, "terms": TERMS})
 
 
+class HotelPreview(APIView):
+    permission_classes = [CustomerOnly]
+
+    def post(self, request):
+        form = HotelPreviewRequest(data=request.data)
+        form.is_valid(raise_exception=True)
+        data = form.validated_data
+        return Response(preview(customer=request.user, kind="room", resource_id=data["room_id"], start_at=data["start_at"], end_at=data["end_at"], guests=data["guests"]))
+
+
+class VehiclePreview(APIView):
+    permission_classes = [CustomerOnly]
+
+    def post(self, request):
+        form = VehiclePreviewRequest(data=request.data)
+        form.is_valid(raise_exception=True)
+        data = form.validated_data
+        return Response(preview(customer=request.user, kind="vehicle", resource_id=data["vehicle_id"], start_at=data["start_at"], end_at=data["end_at"], road_type=data["road_type"]))
+
+
 class HotelBooking(APIView):
     permission_classes = [CustomerOnly]
 
@@ -62,7 +82,7 @@ class HotelBooking(APIView):
         form = HotelRequest(data=request.data)
         form.is_valid(raise_exception=True)
         data = form.validated_data
-        booking = reserve(customer=request.user, kind="room", resource_id=data["room_id"], start_at=data["start_at"], end_at=data["end_at"], terms_accepted=data["terms_accepted"], terms_version=data["terms_version"])
+        booking = reserve(customer=request.user, kind="room", resource_id=data["room_id"], start_at=data["start_at"], end_at=data["end_at"], guests=data["guests"], quote_token=data.get("quote_token"), terms_accepted=data["terms_accepted"], terms_version=data["terms_version"])
         return Response(BookingSerializer(booking).data, status=status.HTTP_201_CREATED)
 
 
@@ -73,5 +93,5 @@ class VehicleBooking(APIView):
         form = VehicleRequest(data=request.data)
         form.is_valid(raise_exception=True)
         data = form.validated_data
-        booking = reserve(customer=request.user, kind="vehicle", resource_id=data["vehicle_id"], start_at=data["start_at"], end_at=data["end_at"], road_type=data["road_type"], terms_accepted=data["terms_accepted"], terms_version=data["terms_version"])
+        booking = reserve(customer=request.user, kind="vehicle", resource_id=data["vehicle_id"], start_at=data["start_at"], end_at=data["end_at"], road_type=data["road_type"], quote_token=data.get("quote_token"), terms_accepted=data["terms_accepted"], terms_version=data["terms_version"])
         return Response(BookingSerializer(booking).data, status=status.HTTP_201_CREATED)

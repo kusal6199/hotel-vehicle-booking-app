@@ -6,7 +6,7 @@ from rest_framework.views import APIView
 
 from bookings.serializers import BookingSerializer
 from bookings.views import CustomerOnly
-from .services import cancel, pay
+from .services import cancel, cancellation_preview, pay
 
 
 def require_empty_body(request):
@@ -30,3 +30,10 @@ class CancelBookingView(APIView):
         require_empty_body(request)
         booking = cancel(request.user, booking_id)
         return Response(BookingSerializer(booking).data)
+
+
+class CancellationPreviewView(APIView):
+    permission_classes = [CustomerOnly]
+
+    def get(self, request, booking_id):
+        return Response(cancellation_preview(request.user, booking_id))

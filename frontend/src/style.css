@@ -43,3 +43,7 @@ main:has(.admin-layout) { max-width: 76rem; }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: .7rem; text-align: left; border-bottom: 1px solid #d5dfe5; }
 @media (max-width: 48rem) { .admin-layout { grid-template-columns: 1fr; } .admin-sidebar nav { flex-direction: row; flex-wrap: wrap; } }
+
+.receipt { border-left: .25rem solid #087b87; padding: 1rem; background: #f4faf9; }
+dialog { max-width: min(32rem, 90vw); border: 0; border-radius: .5rem; padding: 1.5rem; box-shadow: 0 1rem 3rem #0004; }
+dialog::backdrop { background: #102b3bb3; }

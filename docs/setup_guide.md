@@ -35,3 +35,5 @@ For vehicle fare negotiation, create a vehicle reservation as a customer, then o
 Customers can cancel an active unpaid hold or a confirmed demo-paid booking before its start from Bookings. Any eligible cancellation of a paid booking before start incurs a 5% fee on the recorded payment, with the remainder refunded in the simulation. Previously completed refunds are unchanged. The screen shows the simulated payment and any refund.
 
 Before reserving, review the booking terms and cancellation policy and check the consent box. Existing bookings remain readable without an acceptance record.
+
+From a hotel or vehicle detail page, choose dates and (for a room) guest count, select **Review availability and price**, read the server-calculated summary, accept the terms and place a temporary reservation. The preview is not a hold. From Bookings, use demo payment or open the cancellation preview; confirm only after reviewing its simulated fee and refund. The final action rechecks current state.

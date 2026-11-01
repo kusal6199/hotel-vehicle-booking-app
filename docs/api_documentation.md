@@ -36,7 +36,7 @@ Only listings owned by active users with the corresponding vendor role are publi
 
 Bookings use session authentication; writes require `X-CSRFToken`. Only customers may create reservations. Prices, ownership, status and expiry are server-controlled; client-supplied price or status fields are ignored.
 
-- `POST /api/bookings/hotel/`: `room_id`, `check_in` and `check_out` as ISO dates, plus `terms_accepted: true` and the current `terms_version`. Both boundaries are 14:00 Kathmandu, with checkout exclusive. Price is nightly rate times nights.
+- `POST /api/bookings/hotel/`: `room_id`, `check_in` and `check_out` as ISO dates, optional `guests` (defaults to 1, constrained by room capacity), plus `terms_accepted: true` and the current `terms_version`. Both boundaries are 14:00 Kathmandu, with checkout exclusive. Price is nightly rate times nights.
 - `POST /api/bookings/vehicle/`: `vehicle_id`, ISO `start_at` and `end_at` with UTC offset, and `road_type` (`road` or `off_road`), plus `terms_accepted: true` and the current `terms_version`. Each started 24-hour period is charged as a day.
 - Start must be in the future, end after start, and duration at most 365 days. Unavailable resources or overlapping active reservations return 409; nonexistent resources return 404. SQLite lock contention returns retryable 503.
 - `GET /api/bookings/` is paginated at 25; `GET /api/bookings/<id>/` is scoped to the customer, current listing owner or superuser. Unpaid elapsed holds are reported as `EXPIRED`, even before persistence. `expire_reservations` persists expired holds, and new reservations also persist expired holds on the same resource. There is no background scheduler.
@@ -65,4 +65,11 @@ Demo payment and cancellation require the booking customer and session CSRF. Bot
 
 No real money, card or payment credentials are handled. SQLite contention returns 503; direct database writes outside the service are not protected by the workflow.
 
-`GET /api/bookings/policy/` returns the current backend policy version, terms, hold duration and cancellation percentage. New booking requests must explicitly accept that exact version; booking responses include the server-recorded `terms_version` and `terms_accepted_at`, or null for historical bookings.
+`GET /api/bookings/policy/` returns the current backend policy version, terms, hold duration and cancellation percentage. New booking requests must explicitly accept that exact version; booking responses include the server-recorded `terms_version`, `terms_accepted_at`, `guests` and `cancelled_at` (historical values may be null), plus billing units, negotiated status and an estimated cancellation amount.
+
+
+Booking and cancellation previews are scoped to authenticated customers; preview POSTs require CSRF.
+
+- `POST /api/bookings/preview/hotel/` accepts `room_id`, `check_in`, `check_out` and `guests`. `POST /api/bookings/preview/vehicle/` accepts `vehicle_id`, `start_at`, `end_at` and `road_type`. The server checks current availability and returns an itemized amount, fee/refund estimate, hold duration and a signed `quote_token`. This creates no hold.
+- Include that token in the corresponding reservation request to recheck the reviewed customer, listing, dates, capacity, price and policy under the reservation lock. Tokens expire after 15 minutes. Changes or an invalid token return 409. For compatibility a direct reservation can omit the token; it still requires current terms acceptance and server-side validation and pricing.
+- `GET /api/bookings/<id>/cancellation-preview/` returns the recorded paid amount, fee percentage, fee and simulated refund for an eligible booking owned by the customer. It makes no change. `POST .../cancel/` recalculates under lock; a preview does not guarantee later eligibility. New cancellations set `cancelled_at`.

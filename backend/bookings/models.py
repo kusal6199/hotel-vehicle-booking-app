@@ -24,6 +24,8 @@ class Booking(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     expires_at = models.DateTimeField()
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.RESERVED)
+    guests = models.PositiveSmallIntegerField(null=True, blank=True)
+    cancelled_at = models.DateTimeField(null=True, blank=True)
     terms_version = models.CharField(max_length=32, null=True, blank=True)
     terms_accepted_at = models.DateTimeField(null=True, blank=True)
     unit_price = models.DecimalField(max_digits=10, decimal_places=2)
@@ -33,6 +35,7 @@ class Booking(models.Model):
         constraints = [
             models.CheckConstraint(condition=(Q(room__isnull=False, vehicle__isnull=True, road_type="") | Q(room__isnull=True, vehicle__isnull=False, road_type__in=["road", "off_road"])), name="booking_one_resource_and_road_type"),
             models.CheckConstraint(condition=(Q(terms_version__isnull=True, terms_accepted_at__isnull=True) | (Q(terms_version__isnull=False, terms_accepted_at__isnull=False) & ~Q(terms_version=""))), name="booking_terms_pair"),
+            models.CheckConstraint(condition=(Q(guests__isnull=True) | Q(room__isnull=False, guests__gte=1)), name="booking_valid_guests"),
             models.CheckConstraint(condition=Q(end_at__gt=F("start_at")), name="booking_end_after_start"),
             models.CheckConstraint(condition=Q(unit_price__gt=0, total_price__gt=0), name="booking_prices_positive"),
             models.CheckConstraint(condition=Q(status__in=["RESERVED", "CONFIRMED", "CANCELLED", "COMPLETED", "EXPIRED"]), name="booking_valid_status"),

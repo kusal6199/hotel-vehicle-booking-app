@@ -9,3 +9,5 @@ Vehicle negotiation is tied to an existing vehicle booking. Messages remain avai
 Payments and refunds are demonstrations only. Payment uses the server-stored total, including any accepted vehicle fare. All eligible customer cancellations of paid bookings strictly before the start incur a 5% fee; previously completed refunds are not recalculated. The fee is rounded to two decimal places using ROUND_HALF_UP, and refund equals payment minus rounded fee. An active unpaid hold can be cancelled without a payment or refund record; expired holds and cancellations at or after start are rejected.
 
 Current booking terms are versioned on the backend. New reservations require explicit acceptance of that version and store its version and acceptance time; old bookings retain null consent fields.
+
+A hotel guest count is recorded for new reservations; legacy bookings retain null. Booking previews do not reserve availability and signed quotes expire after 15 minutes. Direct legacy booking API requests can omit a quote while retaining all server validation and price calculation. Cancellation preview never substitutes for the final locked calculation.

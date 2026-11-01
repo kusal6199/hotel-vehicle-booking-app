@@ -3,4 +3,4 @@ Local college project for multi-vendor hotel and vehicle reservations. Customers
 
 Stack: Django, Django REST Framework, SQLite, React, Vite and JavaScript. `backend/` contains the API, `frontend/` the SPA, and `docs/` the roadmap and design. Phases 0–7 are complete; interim Phase 7.1 improvements are in progress. See [progress](docs/phases.md).
 
-See the [setup guide](docs/setup_guide.md) for local execution. Superusers can use the React administration dashboard to manage users, vendors, listings and reservations. Django Admin remains available for maintenance. Booking terms and the cancellation policy are available in the application. Demo data is planned for a later phase.
+See the [setup guide](docs/setup_guide.md) for local execution. Superusers can use the React administration dashboard to manage users, vendors, listings and reservations. Django Admin remains available for maintenance. Customers can review server-calculated booking and cancellation amounts before confirming. Booking terms and the cancellation policy are available in the application. Demo data is planned for a later phase.

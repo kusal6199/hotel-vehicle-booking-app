@@ -7,3 +7,5 @@ Role checks are enforced server-side for the current protected endpoints. Hotel 
 A vehicle booking customer and its vehicle owner can open their own conversation, exchange messages and negotiate a total fare. Conversations are participant-only, including for administrators. On reassignment, the previous owner loses access and the customer retains read-only history; the new owner can open a separate conversation.
 
 Customers must accept the current booking terms before placing a new reservation. Eligible paid cancellations before the start incur a 5% fee; unpaid cancellations carry no payment fee.
+
+Customers can review booking quotes and their own cancellation previews before confirming; the final action remains server-validated.
