@@ -6,3 +6,5 @@ graph LR
  Browser[React SPA] -->|/api via Vite proxy| Django[Django and DRF]
  Django --> SQLite[(SQLite)]
 ```
+
+The current booking policy is defined in Django and exposed read-only to the React terms page and reservation form. New reservations must accept that version; cancellation calculations use the recorded payment.

@@ -10,6 +10,7 @@ from accounts.models import User
 from hotels.models import Room
 from vehicles.models import Vehicle
 from .models import Booking
+from .policy import POLICY_VERSION
 
 
 class Conflict(APIException):
@@ -31,8 +32,10 @@ def expire_reservations(now=None):
     return Booking.objects.filter(status=Booking.Status.RESERVED, expires_at__lte=now or timezone.now()).update(status=Booking.Status.EXPIRED)
 
 
-def reserve(*, customer, kind, resource_id, start_at, end_at, road_type=""):
+def reserve(*, customer, kind, resource_id, start_at, end_at, terms_accepted, terms_version, road_type=""):
     """Acquire SQLite's write lock before reading availability and inserting."""
+    if terms_accepted is not True or terms_version != POLICY_VERSION:
+        raise ValidationError({"terms": "Review and accept the current booking terms."})
     model = Room if kind == "room" else Vehicle
     try:
         with transaction.atomic():
@@ -56,7 +59,7 @@ def reserve(*, customer, kind, resource_id, start_at, end_at, road_type=""):
                 raise Conflict()
             days = (end_at - start_at + timedelta(days=1) - timedelta(microseconds=1)) // timedelta(days=1)
             rate = resource.price_per_night if kind == "room" else (resource.off_road_price_per_day if road_type == Booking.RoadType.OFF_ROAD else resource.road_price_per_day)
-            return Booking.objects.create(customer=customer, **resource_filter, road_type=road_type, start_at=start_at, end_at=end_at, expires_at=min(now + timedelta(minutes=settings.BOOKING_HOLD_MINUTES), start_at), unit_price=rate, total_price=rate * days)
+            return Booking.objects.create(customer=customer, **resource_filter, road_type=road_type, start_at=start_at, end_at=end_at, expires_at=min(now + timedelta(minutes=settings.BOOKING_HOLD_MINUTES), start_at), unit_price=rate, total_price=rate * days, terms_version=POLICY_VERSION, terms_accepted_at=now)
     except OperationalError as exc:
         if "locked" in str(exc).lower() or "busy" in str(exc).lower():
             raise Busy() from exc

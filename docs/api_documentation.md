@@ -36,8 +36,8 @@ Only listings owned by active users with the corresponding vendor role are publi
 
 Bookings use session authentication; writes require `X-CSRFToken`. Only customers may create reservations. Prices, ownership, status and expiry are server-controlled; client-supplied price or status fields are ignored.
 
-- `POST /api/bookings/hotel/`: `room_id`, `check_in` and `check_out` as ISO dates. Both boundaries are 14:00 Kathmandu, with checkout exclusive. Price is nightly rate times nights.
-- `POST /api/bookings/vehicle/`: `vehicle_id`, ISO `start_at` and `end_at` with UTC offset, and `road_type` (`road` or `off_road`). Each started 24-hour period is charged as a day.
+- `POST /api/bookings/hotel/`: `room_id`, `check_in` and `check_out` as ISO dates, plus `terms_accepted: true` and the current `terms_version`. Both boundaries are 14:00 Kathmandu, with checkout exclusive. Price is nightly rate times nights.
+- `POST /api/bookings/vehicle/`: `vehicle_id`, ISO `start_at` and `end_at` with UTC offset, and `road_type` (`road` or `off_road`), plus `terms_accepted: true` and the current `terms_version`. Each started 24-hour period is charged as a day.
 - Start must be in the future, end after start, and duration at most 365 days. Unavailable resources or overlapping active reservations return 409; nonexistent resources return 404. SQLite lock contention returns retryable 503.
 - `GET /api/bookings/` is paginated at 25; `GET /api/bookings/<id>/` is scoped to the customer, current listing owner or superuser. Unpaid elapsed holds are reported as `EXPIRED`, even before persistence. `expire_reservations` persists expired holds, and new reservations also persist expired holds on the same resource. There is no background scheduler.
 
@@ -60,7 +60,9 @@ Administration endpoints require a superuser session and CSRF for writes. `GET /
 Demo payment and cancellation require the booking customer and session CSRF. Both POSTs accept an empty JSON object only; they reject client-supplied amounts, card details or other fields.
 
 - `POST /api/bookings/<id>/demo-payment/` records one simulated payment for the server-stored total and changes an unexpired RESERVED booking to CONFIRMED. A repeated payment or ineligible state returns 409.
-- `POST /api/bookings/<id>/cancel/` cancels an unexpired unpaid hold without a payment/refund, or a CONFIRMED demo-paid booking strictly before its start with one simulated refund. More than one hour before start the fee is 0%; at exactly one hour before start through just before start it is 5%. The fee uses Decimal ROUND_HALF_UP to two places and the refund is the recorded payment minus that fee. At or after the start, expired holds, repeated cancellations and other invalid states return 409.
+- `POST /api/bookings/<id>/cancel/` cancels an unexpired unpaid hold without a payment/refund, or a CONFIRMED demo-paid booking strictly before its start with one simulated refund. Every eligible paid cancellation before start has a 5% fee; previously completed refunds are not recalculated. The fee uses Decimal ROUND_HALF_UP to two places and the refund is the recorded payment minus that fee. At or after the start, expired holds, repeated cancellations and other invalid states return 409.
 - Booking list and detail responses include `payment` (null or the amount and time) and its `refund` (null or amount, fee and time). Access remains scoped to the booking customer, current listing owner or superuser.
 
 No real money, card or payment credentials are handled. SQLite contention returns 503; direct database writes outside the service are not protected by the workflow.
+
+`GET /api/bookings/policy/` returns the current backend policy version, terms, hold duration and cancellation percentage. New booking requests must explicitly accept that exact version; booking responses include the server-recorded `terms_version` and `terms_accepted_at`, or null for historical bookings.

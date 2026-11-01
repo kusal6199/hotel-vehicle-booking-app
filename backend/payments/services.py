@@ -1,5 +1,4 @@
 from contextlib import contextmanager
-from datetime import timedelta
 from decimal import Decimal, ROUND_HALF_UP
 
 from django.db import OperationalError, transaction
@@ -9,6 +8,7 @@ from rest_framework.exceptions import NotFound, PermissionDenied
 
 from accounts.models import User
 from bookings.models import Booking
+from bookings.policy import CANCELLATION_FEE_RATE
 from bookings.services import Busy, Conflict
 from .models import DemoPayment, DemoRefund
 
@@ -57,7 +57,7 @@ def cancel(user, booking_id):
             payment = DemoPayment.objects.filter(booking=booking).first()
             if payment is None or DemoRefund.objects.filter(payment=payment).exists():
                 raise Conflict('Payment or refund state prevents cancellation.')
-            fee = (payment.amount * Decimal('0.05')).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP) if booking.start_at - now <= timedelta(hours=1) else Decimal('0.00')
+            fee = (payment.amount * CANCELLATION_FEE_RATE).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
             DemoRefund.objects.create(payment=payment, amount=payment.amount - fee, fee=fee)
         else:
             raise Conflict('This booking cannot be cancelled.')

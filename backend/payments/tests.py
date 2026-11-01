@@ -72,14 +72,43 @@ class DemoPaymentTests(TestCase):
             self.assertEqual(self.client.post(self.payment_url, {}, format='json').status_code, 409)
         self.assertFalse(DemoPayment.objects.exists())
 
-    def test_early_cancellation_refunds_recorded_amount_once(self):
+    def test_early_cancellation_deducts_fee_once(self):
         self.client.post(self.payment_url, {}, format='json')
         response = self.client.post(self.cancel_url, {}, format='json')
         self.assertEqual(response.status_code, 200, response.data)
         self.assertEqual(response.data['status'], 'CANCELLED')
-        self.assertEqual(response.data['payment']['refund']['amount'], '89.99')
-        self.assertEqual(response.data['payment']['refund']['fee'], '0.00')
+        self.assertEqual(response.data['payment']['refund']['amount'], '85.49')
+        self.assertEqual(response.data['payment']['refund']['fee'], '4.50')
         self.assertEqual(self.client.post(self.cancel_url, {}, format='json').status_code, 409)
+        self.assertEqual(DemoRefund.objects.count(), 1)
+
+    def test_hotel_cancellation_day_before_deducts_five_percent(self):
+        booking = Booking.objects.create(customer=self.customer, room=self.room, start_at=self.now + timedelta(days=1), end_at=self.now + timedelta(days=2), expires_at=self.now + timedelta(minutes=15), unit_price='3500.00', total_price='3500.00')
+        self.assertEqual(self.client.post(f'/api/bookings/{booking.id}/demo-payment/', {}, format='json').status_code, 200)
+        response = self.client.post(f'/api/bookings/{booking.id}/cancel/', {}, format='json')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['payment']['refund']['fee'], '175.00')
+        self.assertEqual(response.data['payment']['refund']['amount'], '3325.00')
+
+    def test_vehicle_cancellation_half_hour_before_start_deducts_five_percent(self):
+        self.booking.start_at = self.now + timedelta(minutes=30)
+        self.booking.end_at = self.now + timedelta(days=1)
+        self.booking.save(update_fields=['start_at', 'end_at'])
+        with patch('payments.services.timezone.now', return_value=self.now):
+            self.assertEqual(self.client.post(self.payment_url, {}, format='json').status_code, 200)
+            response = self.client.post(self.cancel_url, {}, format='json')
+        self.assertEqual(response.data['payment']['refund']['fee'], '4.50')
+        self.assertEqual(response.data['payment']['refund']['amount'], '85.49')
+
+    def test_existing_completed_refund_is_not_recalculated(self):
+        payment = DemoPayment.objects.create(booking=self.booking, amount='89.99')
+        refund = DemoRefund.objects.create(payment=payment, amount='89.99', fee='0.00')
+        self.booking.status = Booking.Status.CANCELLED
+        self.booking.save(update_fields=['status'])
+        self.assertEqual(self.client.post(self.cancel_url, {}, format='json').status_code, 409)
+        refund.refresh_from_db()
+        self.assertEqual(refund.amount, Decimal('89.99'))
+        self.assertEqual(refund.fee, Decimal('0.00'))
         self.assertEqual(DemoRefund.objects.count(), 1)
 
     def test_final_hour_boundary_and_rounding(self):
@@ -93,15 +122,15 @@ class DemoPaymentTests(TestCase):
         self.assertEqual(response.data['payment']['refund']['fee'], '0.01')
         self.assertEqual(response.data['payment']['refund']['amount'], '0.09')
 
-    def test_just_before_final_hour_gets_full_refund(self):
+    def test_more_than_one_hour_before_start_deducts_fee(self):
         self.booking.start_at = self.now + timedelta(hours=1, microseconds=1)
         self.booking.end_at = self.now + timedelta(days=1)
         self.booking.save(update_fields=['start_at', 'end_at'])
         with patch('payments.services.timezone.now', return_value=self.now):
             self.client.post(self.payment_url, {}, format='json')
             response = self.client.post(self.cancel_url, {}, format='json')
-        self.assertEqual(response.data['payment']['refund']['amount'], '89.99')
-        self.assertEqual(response.data['payment']['refund']['fee'], '0.00')
+        self.assertEqual(response.data['payment']['refund']['amount'], '85.49')
+        self.assertEqual(response.data['payment']['refund']['fee'], '4.50')
 
     def test_cancellation_at_start_is_rejected(self):
         self.client.post(self.payment_url, {}, format='json')

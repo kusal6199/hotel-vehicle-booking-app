@@ -8,6 +8,7 @@ import { CatalogDetail, CatalogList } from './Catalog'
 import { BookingList } from './Bookings'
 import { Conversation, ConversationList } from './Conversations'
 import AdminDashboard from './AdminDashboard'
+import { PolicyPage } from './Policy'
 
 function csrfToken() {
   return document.cookie.split('; ').find(part => part.startsWith('csrftoken='))?.split('=')[1] || ''
@@ -65,6 +66,8 @@ function App() {
     <Route path="/hotels/:id" element={<CatalogDetail type="hotels" user={user} />} />
     <Route path="/vehicles" element={<CatalogList type="vehicles" />} />
     <Route path="/vehicles/:id" element={<CatalogDetail type="vehicles" user={user} />} />
+    <Route path="/terms" element={<PolicyPage />} />
+    <Route path="/cancellation-policy" element={<PolicyPage cancellation />} />
     <Route path="/login" element={user ? <Navigate to="/dashboard" replace /> : <AuthForm key="login" onUser={setUser} />} />
     <Route path="/register" element={user ? <Navigate to="/dashboard" replace /> : <AuthForm key="register" register onUser={setUser} />} />
     <Route path="/bookings" element={<Protected user={user}><BookingList user={user} /></Protected>} />

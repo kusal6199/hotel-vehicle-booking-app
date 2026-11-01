@@ -14,6 +14,7 @@ from accounts.models import User
 from hotels.models import Hotel, Room
 from vehicles.models import Vehicle
 from .models import Booking
+from .policy import POLICY_VERSION
 from .services import Busy, Conflict, reserve
 
 
@@ -35,9 +36,9 @@ class BookingTests(TestCase):
         self.client = APIClient()
         self.client.force_login(self.customer)
         self.check_in = timezone.localdate() + timedelta(days=3)
-        self.hotel_data = {'room_id': self.room.id, 'check_in': str(self.check_in), 'check_out': str(self.check_in + timedelta(days=2))}
+        self.hotel_data = {'room_id': self.room.id, 'check_in': str(self.check_in), 'check_out': str(self.check_in + timedelta(days=2)), 'terms_accepted': True, 'terms_version': POLICY_VERSION}
         self.start = timezone.now() + timedelta(days=3)
-        self.vehicle_data = {'vehicle_id': self.vehicle.id, 'start_at': self.start.isoformat(), 'end_at': (self.start + timedelta(hours=25)).isoformat(), 'road_type': 'off_road'}
+        self.vehicle_data = {'vehicle_id': self.vehicle.id, 'start_at': self.start.isoformat(), 'end_at': (self.start + timedelta(hours=25)).isoformat(), 'road_type': 'off_road', 'terms_accepted': True, 'terms_version': POLICY_VERSION}
 
     def test_hotel_pricing_overlap_adjacency_and_server_values(self):
         data = {**self.hotel_data, 'total_price': '0.01', 'status': 'CONFIRMED', 'customer': self.other_customer.id}
@@ -47,6 +48,8 @@ class BookingTests(TestCase):
         self.assertEqual(booking.customer, self.customer)
         self.assertEqual(booking.total_price, Decimal('240.00'))
         self.assertEqual(booking.status, Booking.Status.RESERVED)
+        self.assertEqual(booking.terms_version, POLICY_VERSION)
+        self.assertTrue(timezone.is_aware(booking.terms_accepted_at))
         self.assertEqual(timezone.localtime(booking.start_at).hour, 14)
         self.assertEqual(self.client.post('/api/bookings/hotel/', self.hotel_data, format='json').status_code, 409)
         adjacent = {**self.hotel_data, 'check_in': self.hotel_data['check_out'], 'check_out': str(self.check_in + timedelta(days=3))}
@@ -54,6 +57,31 @@ class BookingTests(TestCase):
         self.room.price_per_night = Decimal('999.00'); self.room.save()
         booking.refresh_from_db()
         self.assertEqual(booking.total_price, Decimal('240.00'))
+
+    def test_current_terms_are_required_for_both_booking_types(self):
+        policy = self.client.get('/api/bookings/policy/')
+        self.assertEqual(policy.status_code, 200)
+        self.assertEqual(policy.data['version'], POLICY_VERSION)
+        for url, data in (('/api/bookings/hotel/', self.hotel_data), ('/api/bookings/vehicle/', self.vehicle_data)):
+            for updates in ({'terms_accepted': False}, {'terms_accepted': 'true'}, {'terms_version': 'old-version'}):
+                with self.subTest(url=url, updates=updates):
+                    self.assertEqual(self.client.post(url, {**data, **updates}, format='json').status_code, 400)
+            missing = {key: value for key, value in data.items() if key != 'terms_accepted'}
+            self.assertEqual(self.client.post(url, missing, format='json').status_code, 400)
+        self.assertFalse(Booking.objects.exists())
+        response = self.client.post('/api/bookings/vehicle/', {**self.vehicle_data, 'terms_accepted_at': '2000-01-01T00:00:00Z'}, format='json')
+        self.assertEqual(response.status_code, 201)
+        booking = Booking.objects.get(pk=response.data['id'])
+        self.assertEqual(booking.terms_version, POLICY_VERSION)
+        self.assertGreater(booking.terms_accepted_at.year, 2000)
+
+    def test_legacy_booking_without_terms_remains_readable(self):
+        now = timezone.now()
+        booking = Booking.objects.create(customer=self.customer, room=self.room, start_at=now + timedelta(days=2), end_at=now + timedelta(days=3), expires_at=now + timedelta(minutes=15), unit_price='100', total_price='100')
+        response = self.client.get(f'/api/bookings/{booking.id}/')
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNone(response.data['terms_version'])
+        self.assertIsNone(response.data['terms_accepted_at'])
 
     def test_vehicle_rate_rounding_overlap_and_naive_datetimes(self):
         response = self.client.post('/api/bookings/vehicle/', self.vehicle_data, format='json')
@@ -157,7 +185,7 @@ class ConcurrentReservationTests(TransactionTestCase):
             close_old_connections()
             try:
                 barrier.wait(timeout=5)
-                reserve(customer=user, kind='vehicle', resource_id=vehicle.pk, start_at=start, end_at=start + timedelta(days=1), road_type='road')
+                reserve(customer=user, kind='vehicle', resource_id=vehicle.pk, start_at=start, end_at=start + timedelta(days=1), road_type='road', terms_accepted=True, terms_version=POLICY_VERSION)
                 outcomes.append('created')
             except (Busy, Conflict):
                 outcomes.append('rejected')

@@ -32,4 +32,6 @@ Customers can reserve from a listing detail page and view their bookings. The un
 
 For vehicle fare negotiation, create a vehicle reservation as a customer, then open **Messages and fare offers** from its booking. The vehicle owner can open the same conversation from their booking list. Send messages or propose total-price offers; the other participant may accept, reject or counter. Offers must be resolved during the active unpaid hold. Conversation updates poll every 15 seconds while the page is open; acceptance does not itself pay or confirm a booking.
 
-Customers can cancel an active unpaid hold or a confirmed demo-paid booking before its start from Bookings. A confirmed cancellation more than one hour before start receives a full simulated refund; during the final hour, including exactly one hour before start, a 5% fee applies. The screen shows the simulated payment and any refund.
+Customers can cancel an active unpaid hold or a confirmed demo-paid booking before its start from Bookings. Any eligible cancellation of a paid booking before start incurs a 5% fee on the recorded payment, with the remainder refunded in the simulation. Previously completed refunds are unchanged. The screen shows the simulated payment and any refund.
+
+Before reserving, review the booking terms and cancellation policy and check the consent box. Existing bookings remain readable without an acceptance record.

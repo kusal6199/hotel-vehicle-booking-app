@@ -7,14 +7,28 @@ from rest_framework import serializers
 
 from payments.serializers import PaymentSerializer
 from .models import Booking
+from .policy import POLICY_VERSION
 
 
-class HotelRequest(serializers.Serializer):
+class ConsentSerializer(serializers.Serializer):
+    terms_accepted = serializers.BooleanField()
+    terms_version = serializers.CharField(max_length=32)
+
+    def validate(self, attrs):
+        if self.initial_data.get("terms_accepted") is not True:
+            raise serializers.ValidationError({"terms_accepted": "You must accept the booking terms."})
+        if attrs["terms_version"] != POLICY_VERSION:
+            raise serializers.ValidationError({"terms_version": "Terms have changed. Reload and review the current terms."})
+        return attrs
+
+
+class HotelRequest(ConsentSerializer):
     room_id = serializers.IntegerField(min_value=1)
     check_in = serializers.DateField()
     check_out = serializers.DateField()
 
     def validate(self, attrs):
+        attrs = super().validate(attrs)
         tz = ZoneInfo("Asia/Kathmandu")
         attrs["start_at"] = datetime.combine(attrs["check_in"], time(14), tzinfo=tz)
         attrs["end_at"] = datetime.combine(attrs["check_out"], time(14), tzinfo=tz)
@@ -32,7 +46,7 @@ class AwareDateTimeField(serializers.DateTimeField):
         return super().to_internal_value(value)
 
 
-class VehicleRequest(serializers.Serializer):
+class VehicleRequest(ConsentSerializer):
     vehicle_id = serializers.IntegerField(min_value=1)
     start_at = AwareDateTimeField()
     end_at = AwareDateTimeField()
@@ -47,7 +61,7 @@ class BookingSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Booking
-        fields = ("id", "customer_name", "room", "vehicle", "resource_name", "road_type", "start_at", "end_at", "created_at", "expires_at", "status", "unit_price", "total_price", "payment")
+        fields = ("id", "customer_name", "room", "vehicle", "resource_name", "road_type", "start_at", "end_at", "created_at", "expires_at", "status", "unit_price", "total_price", "payment", "terms_version", "terms_accepted_at")
         read_only_fields = fields
 
     def get_status(self, obj):

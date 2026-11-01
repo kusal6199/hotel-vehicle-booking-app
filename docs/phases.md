@@ -27,6 +27,19 @@ React administration provides superuser overview, account and vendor management,
 ## Phase 7 — COMPLETE
 Simulated payment confirms active holds; customer cancellation records simulated refunds with exact boundary and Decimal rounding rules. Duplicate actions, CSRF, ownership and SQLite contention are tested. No real money is processed.
 
+## Interim Phase 7.1 — Booking experience improvements
+
+### Phase 7.1A — COMPLETE
+Prospective 5% fee on all eligible paid cancellations, versioned server-side terms and explicit booking consent, with legacy records preserved. Basic terms and policy pages and an unchecked consent control are available. This subphase does not complete the broader redesign.
+
+### Phase 7.1B — NOT STARTED
+Acceptance: server-calculated booking and cancellation previews, step-by-step review, guest selection, reservation/payment summaries and cancellation confirmation with exact amounts.
+
+### Phase 7.1C — NOT STARTED
+Acceptance: responsive hotel and vehicle visual redesign, locally bundled licensed travel imagery and image-source documentation, without copying branding or unsupported amenities.
+
+Resume unfinished Phase 7.1 work before Phase 8.
+
 ## Phase 8 — NOT STARTED
 Acceptance: ratings and reviews for completed bookings, ownership and uniqueness enforcement, averages and tests.
 

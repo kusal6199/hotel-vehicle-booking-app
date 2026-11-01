@@ -1,3 +1,4 @@
+from django.conf import settings
 from rest_framework import generics, permissions, status
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
@@ -5,6 +6,7 @@ from rest_framework.views import APIView
 
 from accounts.models import User
 from .models import Booking
+from .policy import POLICY_VERSION, TERMS
 from .serializers import BookingSerializer, HotelRequest, VehicleRequest
 from .services import reserve
 
@@ -45,6 +47,14 @@ class BookingDetail(generics.RetrieveAPIView):
         return BookingList.get_queryset(self)
 
 
+class CurrentPolicy(APIView):
+    authentication_classes = []
+    permission_classes = [permissions.AllowAny]
+
+    def get(self, request):
+        return Response({"version": POLICY_VERSION, "hold_minutes": settings.BOOKING_HOLD_MINUTES, "cancellation_fee_percent": 5, "terms": TERMS})
+
+
 class HotelBooking(APIView):
     permission_classes = [CustomerOnly]
 
@@ -52,7 +62,7 @@ class HotelBooking(APIView):
         form = HotelRequest(data=request.data)
         form.is_valid(raise_exception=True)
         data = form.validated_data
-        booking = reserve(customer=request.user, kind="room", resource_id=data["room_id"], start_at=data["start_at"], end_at=data["end_at"])
+        booking = reserve(customer=request.user, kind="room", resource_id=data["room_id"], start_at=data["start_at"], end_at=data["end_at"], terms_accepted=data["terms_accepted"], terms_version=data["terms_version"])
         return Response(BookingSerializer(booking).data, status=status.HTTP_201_CREATED)
 
 
@@ -63,5 +73,5 @@ class VehicleBooking(APIView):
         form = VehicleRequest(data=request.data)
         form.is_valid(raise_exception=True)
         data = form.validated_data
-        booking = reserve(customer=request.user, kind="vehicle", resource_id=data["vehicle_id"], start_at=data["start_at"], end_at=data["end_at"], road_type=data["road_type"])
+        booking = reserve(customer=request.user, kind="vehicle", resource_id=data["vehicle_id"], start_at=data["start_at"], end_at=data["end_at"], road_type=data["road_type"], terms_accepted=data["terms_accepted"], terms_version=data["terms_version"])
         return Response(BookingSerializer(booking).data, status=status.HTTP_201_CREATED)
