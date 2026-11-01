@@ -28,6 +28,8 @@ Hotel owners can manage their assigned rooms, and vehicle owners can manage thei
 
 Visitors can use the Hotels and Vehicles navigation links to search the public catalog. Create vendor users and listings as described above to populate it; no demo data is provided yet. Availability shown is manual and does not check dates.
 
+The homepage search sends location and guest or passenger capacity to the catalog; select dates and check their availability on a listing page. The decorative hero is bundled locally, while listing photos come from vendor uploads and show a fallback when unavailable. See image_sources.md for provenance.
+
 Customers can reserve from a listing detail page and view their bookings. The unpaid hold defaults to 15 minutes, configurable before starting Django with `BOOKING_HOLD_MINUTES` as a positive integer; it expires no later than the booking start. Customers can confirm an active hold with a simulated payment from Bookings; no real money or card details are used. Expired holds do not block new reservations and display as expired. To persist elapsed statuses manually, run `../.venv/bin/python manage.py expire_reservations` from `backend/`; no scheduler is installed. Existing bookings prevent deleting their listing to preserve history.
 
 For vehicle fare negotiation, create a vehicle reservation as a customer, then open **Messages and fare offers** from its booking. The vehicle owner can open the same conversation from their booking list. Send messages or propose total-price offers; the other participant may accept, reject or counter. Offers must be resolved during the active unpaid hold. Conversation updates poll every 15 seconds while the page is open; acceptance does not itself pay or confirm a booking.

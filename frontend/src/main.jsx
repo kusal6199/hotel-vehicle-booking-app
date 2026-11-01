@@ -9,6 +9,7 @@ import { BookingList } from './Bookings'
 import { Conversation, ConversationList } from './Conversations'
 import AdminDashboard from './AdminDashboard'
 import { PolicyPage } from './Policy'
+import Home from './Home'
 
 function csrfToken() {
   return document.cookie.split('; ').find(part => part.startsWith('csrftoken='))?.split('=')[1] || ''
@@ -60,8 +61,8 @@ function App() {
   }
   if (loading) return <main><p role="status">Loading…</p></main>
   if (error && !user) return <main><p role="alert">{error}</p></main>
-  return <><header><nav aria-label="Main navigation"><Link to="/">Hotel &amp; Vehicle Booking</Link><div><Link to="/hotels">Hotels</Link><Link to="/vehicles">Vehicles</Link>{user ? <><Link to="/dashboard">Dashboard</Link><button onClick={signOut}>Sign out</button></> : <><Link to="/login">Sign in</Link><Link to="/register">Register</Link></>}</div></nav></header><main>{error && <p role="alert">{error}</p>}<Routes>
-    <Route path="/" element={<section><h1>Hotel and Vehicle Booking</h1><p>Explore hotels and vehicles by location, capacity and price.</p><p><Link to="/hotels">Browse hotels</Link> · <Link to="/vehicles">Browse vehicles</Link></p><p>Make a short unpaid reservation from a listing detail page.</p>{user ? <Link to="/dashboard">Go to dashboard</Link> : <Link to="/register">Create an account</Link>}</section>} />
+  return <><header className="site-header"><nav aria-label="Main navigation"><Link className="brand" to="/"><span className="brand-mark" aria-hidden="true">✦</span><span>STAY<span className="brand-accent">&amp;</span>GO<small>STAYS &amp; JOURNEYS</small></span></Link><div className="nav-links"><Link to="/hotels">Hotels</Link><Link to="/vehicles">Vehicles</Link>{user ? <><Link to="/dashboard">Dashboard</Link><button onClick={signOut}>Sign out</button></> : <><Link to="/login">Sign in</Link><Link className="nav-register" to="/register">Create account</Link></>}</div></nav></header><main>{error && <p role="alert">{error}</p>}<Routes>
+    <Route path="/" element={<Home />} />
     <Route path="/hotels" element={<CatalogList type="hotels" />} />
     <Route path="/hotels/:id" element={<CatalogDetail type="hotels" user={user} />} />
     <Route path="/vehicles" element={<CatalogList type="vehicles" />} />
@@ -79,6 +80,6 @@ function App() {
     <Route path="/manage-hotels" element={<Protected user={user}>{user && ['hotel_owner', 'super_admin'].includes(user.role) ? <HotelManager user={user} /> : <section><h1>Access denied</h1></section>}</Protected>} />
     <Route path="/manage-vehicles" element={<Protected user={user}>{user && ['vehicle_owner', 'super_admin'].includes(user.role) ? <VehicleManager user={user} /> : <section><h1>Access denied</h1></section>}</Protected>} />
     <Route path="*" element={<section><h1>Page not found</h1><Link to="/">Go home</Link></section>} />
-  </Routes></main></>
+  </Routes></main><footer className="site-footer"><div><div><Link className="footer-brand" to="/">STAY&amp;GO</Link><p>Plan a stay. Find your way.</p><p>Academic demonstration · Payments and refunds are simulated.</p></div><div><h2>Explore</h2><Link to="/hotels">Hotels</Link><Link to="/vehicles">Vehicles</Link></div><div><h2>Information</h2><Link to="/terms">Terms and conditions</Link><Link to="/cancellation-policy">Cancellation policy</Link></div></div></footer></>
 }
 createRoot(document.getElementById('root')).render(<BrowserRouter><App /></BrowserRouter>)

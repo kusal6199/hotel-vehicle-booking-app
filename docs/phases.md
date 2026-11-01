@@ -35,8 +35,8 @@ Prospective 5% fee on all eligible paid cancellations, versioned server-side ter
 ### Phase 7.1B — COMPLETE
 Customer booking now includes guest selection, server-calculated availability/price review, signed quote revalidation, terms acceptance, temporary reservation and receipt. Cancellation uses a server-calculated preview and confirmation dialog; payment and refund records remain simulated. Interactive UI verification is pending.
 
-### Phase 7.1C — NOT STARTED
-Acceptance: responsive hotel and vehicle visual redesign, locally bundled licensed travel imagery and image-source documentation, without copying branding or unsupported amenities.
+### Phase 7.1C — COMPLETE
+Responsive public homepage, catalog and detail layouts use actual listings, supported search filters, vendor uploads and a locally bundled generated travel image. Booking receipts and statuses retain the existing server-driven workflow. Image provenance is recorded in image_sources.md. Interactive visual and keyboard verification is outstanding; see testing.md.
 
 Resume unfinished Phase 7.1 work before Phase 8.
 

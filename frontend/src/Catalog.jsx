@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ReservationForm } from './Bookings'
+import { CatalogCard, ListingImage } from './CatalogCards'
 
 function useCatalog(url) {
   const [state, setState] = useState({ url: '', loading: true, data: null, error: '' })
@@ -15,10 +16,6 @@ function useCatalog(url) {
     return () => controller.abort()
   }, [url])
   return state.url === url ? state : { loading: true, data: null, error: '' }
-}
-
-function ListingImage({ item }) {
-  return item.image_url ? <img className="listing-image" src={item.image_url} alt={item.name} /> : null
 }
 
 function FilterForm({ type, params, setParams }) {
@@ -46,25 +43,22 @@ export function CatalogList({ type }) {
   const hotels = type === 'hotels'
   const page = Number(params.get('page') || 1)
   function goPage(value) { const next = new URLSearchParams(params); next.set('page', value); setParams(next) }
-  return <section><h1>{hotels ? 'Browse hotels' : 'Browse vehicles'}</h1><p>Search by location, capacity and price. Availability is set by the owner and does not reflect specific dates yet.</p>
+  return <div className="catalog-page"><section className={`catalog-hero ${hotels ? 'hotel-hero' : 'vehicle-hero'}`}><p className="hero-kicker">{hotels ? 'FIND YOUR PLACE' : 'FIND YOUR WAY'}</p><h1>{hotels ? 'A stay worth looking forward to.' : 'Your next journey starts here.'}</h1><p>{hotels ? 'Explore rooms and welcoming stays for your next trip.' : 'Explore vehicles for the road and the road less travelled.'}</p></section><section className="catalog-content"><h2>Find {type}</h2><p>Search by location, capacity and price. Listing availability is set by the owner; check your dates on the detail page.</p>
     <FilterForm key={`${type}-${query}`} type={type} params={params} setParams={setParams} />
     {state.loading ? <p role="status">Loading listings…</p> : state.error ? <p role="alert">{state.error}</p> : <><p role="status">{state.data.count} {state.data.count === 1 ? 'listing' : 'listings'} found.</p>
-      {state.data.results.length === 0 ? <p>No matching listings. Try different filters.</p> : state.data.results.map(item => <article className="room-card" key={item.id}>
-        <h2><Link to={`/${type}/${item.id}`}>{item.name}</Link></h2><p>{item.location}</p><ListingImage item={item} />
-        {hotels ? <p>{item.min_price === null ? 'No rooms currently listed as available.' : `Lowest available room: ${item.min_price} per night (any capacity).`}</p> : <p>{item.seating_capacity} seats · {item.condition} · Road: {item.road_price_per_day} per day · Off-road: {item.off_road_price_per_day} per day</p>}
-        <Link to={`/${type}/${item.id}`}>View details<span className="visually-hidden"> for {item.name}</span></Link>
-      </article>)}
+      {state.data.results.length === 0 ? <p className="empty-state">No matching listings. Try different filters.</p> : <div className="card-grid">{state.data.results.map(item => <CatalogCard key={item.id} item={item} type={type} />)}</div>}
       <div className="actions">{state.data.previous && <button onClick={() => goPage(page - 1)}>Previous page</button>}{state.data.next && <button onClick={() => goPage(page + 1)}>Next page</button>}</div>
     </>}
-  </section>
+  </section></div>
 }
 
 export function CatalogDetail({ type, user }) {
   const { id } = useParams()
   const state = useCatalog(`/api/browse/${type}/${id}/`)
   const hotels = type === 'hotels'
-  return <section><p><Link to={`/${type}`}>Back to {type}</Link></p>{state.loading ? <p role="status">Loading details…</p> : state.error ? <p role="alert">{state.error}</p> : <>
-    <h1>{state.data.name}</h1><p>{state.data.location}</p><ListingImage item={state.data} />{state.data.description && <p>{state.data.description}</p>}
-    {hotels ? <><h2>Rooms</h2><p>Availability is set by the owner and does not reflect specific dates.</p>{state.data.rooms.length ? state.data.rooms.map(room => <article className="room-card" key={room.id}><h3>{room.name}</h3><ListingImage item={room} />{room.description && <p>{room.description}</p>}<p>Capacity: {room.capacity} · {room.price_per_night} per night</p><ReservationForm user={user} type="hotel" id={room.id} capacity={room.capacity} /></article>) : <p>No rooms currently listed as available.</p>}</> : <><p>Owner: {state.data.owner_name}</p><p>Condition: {state.data.condition} · Seats: {state.data.seating_capacity}</p><p>Road: {state.data.road_price_per_day} per day · Off-road: {state.data.off_road_price_per_day} per day</p><p>Availability is set by the owner; the reservation checks the requested dates.</p><ReservationForm user={user} type="vehicle" id={state.data.id} /></>}
+  return <section className="detail-page"><p><Link to={`/${type}`}>← Back to {type}</Link></p>{state.loading ? <p role="status">Loading details…</p> : state.error ? <p role="alert">{state.error}</p> : <>
+    <p className="eyebrow">{hotels ? 'YOUR STAY' : 'YOUR JOURNEY'} · {state.data.location}</p><h1>{state.data.name}</h1><ListingImage item={state.data} className="detail-photo" />{state.data.description && <p className="detail-description">{state.data.description}</p>}
+    {hotels ? <><div className="section-heading"><div><h2>Choose your room</h2><p>Rooms are listed by the owner. Check availability for your dates below.</p></div></div>{state.data.rooms.length ? state.data.rooms.map(room => <article className="room-card detail-room" key={room.id}><ListingImage item={room} /><div><p className="eyebrow">ROOM · UP TO {room.capacity} GUESTS</p><h3>{room.name}</h3>{room.description && <p>{room.description}</p>}<p><strong>NPR {room.price_per_night}</strong> / night</p><a href={`#reserve-room-${room.id}`}>Book this room ↓</a><div id={`reserve-room-${room.id}`}><ReservationForm user={user} type="hotel" id={room.id} capacity={room.capacity} /></div></div></article>) : <p className="empty-state">No rooms currently listed as available.</p>}</> : <><div className="vehicle-facts"><p>Owner <strong>{state.data.owner_name}</strong></p><p>Condition <strong>{state.data.condition}</strong></p><p>Seats <strong>{state.data.seating_capacity}</strong></p><p>Road <strong>NPR {state.data.road_price_per_day} / day</strong></p><p>Off-road <strong>NPR {state.data.off_road_price_per_day} / day</strong></p></div><p>Availability is set by the owner; the reservation checks the requested dates.</p><a className="button-link" href="#vehicle-reservation">Book this vehicle</a><p>After reserving, customers can open a conversation with the owner to negotiate an eligible unpaid fare.</p><div id="vehicle-reservation"><ReservationForm user={user} type="vehicle" id={state.data.id} /></div></>}
+    <p className="policy-links"><Link to="/terms">Booking terms</Link> · <Link to="/cancellation-policy">Cancellation policy</Link></p>
   </>}</section>
 }

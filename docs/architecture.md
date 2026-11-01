@@ -10,3 +10,5 @@ graph LR
 The current booking policy is defined in Django and exposed read-only to the React terms page and reservation form. New reservations must accept that version; cancellation calculations use the recorded payment.
 
 Django calculates booking previews and signs the displayed details; the reservation service rechecks the quote, price and availability under its existing SQLite write lock. Cancellation preview and execution share the same server-side calculation. React presents the guided flow and receipt-style history.
+
+The public homepage and catalog share React listing cards and the existing read-only catalog APIs. The homepage sends only supported location and room-guest or vehicle-seat filters; dates are selected in the existing reservation form. A bundled generated hero and CSS fallbacks do not replace vendor-uploaded listing images. The redesign does not change authorization, prices, booking services or database schema.
