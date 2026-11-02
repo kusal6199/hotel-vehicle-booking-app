@@ -9,3 +9,5 @@ A vehicle booking customer and its vehicle owner can open their own conversation
 Customers must accept the current booking terms before placing a new reservation. Eligible paid cancellations before the start incur a 5% fee; unpaid cancellations carry no payment fee.
 
 Customers can review booking quotes and their own cancellation previews before confirming; the final action remains server-validated.
+
+Optional local demo accounts are `demo_hotel_owner_1`, `demo_hotel_owner_2`, `demo_vehicle_owner_1`, `demo_vehicle_owner_2`, and `demo_customer`. They are active non-staff accounts when created by the seed command; their passwords are generated locally and never reset for existing users. See setup_guide.md.

@@ -20,13 +20,15 @@ cd backend
 ../.venv/bin/python manage.py runserver
 ```
 
-In a second terminal: `cd frontend && npm install && npm run dev`. Open the URL printed by Vite. The SQLite database is created by migrations. Demo data is planned for Phase 10.
+In a second terminal: `cd frontend && npm install && npm run dev`. Open the URL printed by Vite. The SQLite database is created by migrations.
+
+To add fictional Kathmandu demo data, run `../.venv/bin/python manage.py seed_demo_data --dry-run` from `backend/` to preview counts, then omit `--dry-run` to create the accounts, four hotels with two rooms each, and four vehicles. The command preserves existing matching records and passwords and stops on conflicting account privileges or listing owners. Newly generated random passwords are saved only to the ignored `.local/demo_credentials.txt` in the project root (private directory and mode 600 file); view this file locally to sign in. Existing accounts retain their passwords and are not added to the file. Do not share or commit this file. A second run does not create duplicates. Generic generated pictures are illustrative, not actual hotels or vehicles; media files are stored locally. No demo bookings or reviews are created.
 
 Create the first Django superuser with `../.venv/bin/python manage.py createsuperuser` from `backend/`. Sign in through React to open the super admin dashboard. Use its vendor pages to create hotel and vehicle owners, and select active owners by username when creating or reassigning listings. The Users page can change non-superuser roles or account status; reassign listings before changing an owner's role. Deactivating a vendor makes their listings unavailable to customers. Django Admin at `/admin/` remains available for maintenance.
 
 Hotel owners can manage their assigned rooms, and vehicle owners can manage their vehicles. Images are stored under ignored `backend/media/`; Vite proxies `/media` to Django while `DJANGO_DEBUG=1`. Replacing images or deleting records does not automatically remove old media files. Availability flags are manual; reservations also check date conflicts. Vehicle prices are per day and the off-road rate must exceed the road rate.
 
-Visitors can use the Hotels and Vehicles navigation links to search the public catalog. Create vendor users and listings as described above to populate it; no demo data is provided yet. Availability shown is manual and does not check dates.
+Visitors can use the Hotels and Vehicles navigation links to search the public catalog. Create vendor users and listings as described above or use the optional demo seed. Availability shown is manual and does not check dates.
 
 The homepage search sends location and guest or passenger capacity to the catalog; select dates and check their availability on a listing page. The decorative hero is bundled locally, while listing photos come from vendor uploads and show a fallback when unavailable. See image_sources.md for provenance.
 

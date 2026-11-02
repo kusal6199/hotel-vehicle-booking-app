@@ -26,6 +26,8 @@ Fields are name, location, optional description, condition (`new`, `excellent`, 
 
 Public catalog endpoints require no login and accept GET only. Lists return `count`, `next`, `previous` and `results`, with 12 results per page; pass `page` to navigate.
 
+Phase 8A demo listings use these existing endpoints; no demo-seed API was added. Demo images and descriptions are illustrative.
+
 - `GET /api/browse/hotels/`: optional case-insensitive `location`, minimum `guests` per room and `max_price` per night. Capacity and price must match the same manually available room. The displayed `min_price` is the lowest manually available room price at the hotel regardless of filters, or null if none. Hotels without available rooms remain visible without room filters.
 - `GET /api/browse/hotels/<id>/`: public hotel details and manually available rooms.
 - `GET /api/browse/vehicles/`: optional case-insensitive `location`, minimum `seats`, `max_price` for the road rate per day and `condition`. Only manually available vehicles are returned.
