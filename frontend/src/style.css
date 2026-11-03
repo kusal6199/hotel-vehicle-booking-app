@@ -49,7 +49,7 @@ dialog { max-width: min(32rem, 90vw); border: 0; border-radius: .5rem; padding: 
 dialog::backdrop { background: #102b3bb3; }
 
 /* Shared visual language for the public site and existing dashboards. */
-:root { --navy: #102c3d; --navy-deep: #0a1f2c; --teal: #087d78; --teal-dark: #08635f; --ink: #183244; --muted: #586f7d; --surface: #fff; --wash: #f3f7f6; --line: #dce7e5; --radius: 1rem; --shadow: 0 12px 35px #12364512; --space: 1.5rem; --font: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-family: var(--font); color: var(--ink); background: var(--wash); line-height: 1.55; }
+:root { --navy: #16323c; --navy-deep: #102831; --teal: #39766d; --teal-dark: #285f58; --ink: #273b3d; --muted: #536966; --surface: #fff; --wash: #f7f6f1; --line: #dbe3dd; --warm-accent: #a57442; --radius: 1rem; --shadow: 0 12px 35px #12364512; --space: 1.5rem; --font: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-family: var(--font); color: var(--ink); background: var(--wash); line-height: 1.55; }
 * { box-sizing: border-box; }
 body { min-width: 0; }
 a { color: var(--teal-dark); }
@@ -65,10 +65,8 @@ section { border-radius: var(--radius); box-shadow: var(--shadow); }
 .site-header { background: var(--navy-deep); }
 .site-header nav { max-width: 76rem; min-height: 5rem; padding: .8rem 1.5rem; }
 .site-header a { text-decoration: none; }
-.brand { display: flex; align-items: center; gap: .65rem; font-size: 1.15rem; font-weight: 850; letter-spacing: .08em; line-height: 1; }
-.brand-mark { color: #89d9c9; font-size: 1.65rem; }
-.brand-accent { color: #75d0c3; }
-.brand small { display: block; font-size: .52rem; letter-spacing: .18em; margin-top: .35rem; font-weight: 600; }
+.brand { display: inline-flex; align-items: center; flex-shrink: 0; }
+.brand img { display: block; width: 176px; height: auto; }
 .site-header .nav-links { gap: 1.4rem; font-size: .91rem; font-weight: 650; }
 .site-header .nav-links a:hover { color: #94e0d3; }
 .site-header .nav-register { border: 1px solid #8db9b6; border-radius: .5rem; padding: .6rem .9rem; }
@@ -186,3 +184,28 @@ main:has(.home-page), main:has(.catalog-page), main:has(.detail-page) { max-widt
 .review-form { margin-top: 1.5rem; }
 .rating-choices { border: 1px solid var(--line); border-radius: .5rem; display: flex; flex-wrap: wrap; gap: .75rem; }
 .rating-choices label { display: flex; align-items: center; gap: .25rem; font-weight: normal; }
+
+/* Aangan identity: a quiet shared header for customers and management. */
+.site-header nav { min-height: 5.25rem; }
+.site-header .nav-links a { position: relative; padding-block: .6rem; }
+.site-header .nav-links a.active:not(.nav-register)::after { content: ''; position: absolute; bottom: .15rem; left: 0; right: 0; height: 2px; background: #a9d6ca; }
+.site-header .nav-links .nav-register.active { background: #e2efea; color: var(--navy-deep); }
+.site-header .menu-toggle { display: none; }
+.site-footer .footer-brand { display: inline-block; margin: 0; }
+.footer-brand img { display: block; width: 176px; height: auto; }
+.account-logo { display: block; width: 168px; max-width: 100%; height: auto; margin-bottom: 1.5rem; }
+.account-panel h1 { margin-bottom: .4rem; }
+.admin-sidebar { background: var(--navy); }
+.admin-sidebar a.active, .admin-sidebar a:hover { background: #31544f; }
+.receipt { border-left-color: var(--teal); }
+
+@media (max-width: 40rem) {
+  .site-header nav { align-items: center; gap: .75rem; }
+  .site-header .menu-toggle { display: inline-flex; margin-left: auto; min-width: 4.5rem; }
+  .site-header .nav-links { display: none; width: 100%; padding: .65rem 0 .2rem; align-items: stretch; gap: .25rem; flex-direction: column; }
+  .site-header .nav-links.is-open { display: flex; }
+  .site-header .nav-links a { padding: .7rem .5rem; }
+  .site-header .nav-links a.active:not(.nav-register)::after { left: .5rem; right: auto; width: 2rem; bottom: .25rem; }
+  .site-header .nav-links button { align-self: start; margin-top: .4rem; }
+  .site-header .nav-links .nav-register { align-self: start; padding: .6rem .9rem; margin-top: .25rem; }
+}

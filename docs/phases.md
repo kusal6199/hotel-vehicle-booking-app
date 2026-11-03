@@ -49,8 +49,8 @@ Safe repeatable local demo setup creates fictional Kathmandu hotels, rooms, vehi
 #### Phase 8B.1 — COMPLETE
 Customers can review their own paid, completed bookings once. Superusers complete eligible bookings after their end; completion records the actor and time. Public catalogs show actual averages, counts and paginated reviews. Interactive UI verification remains outstanding.
 
-#### Phase 8B.2 — NOT STARTED
-Original SVG logo, favicon and consistent brand identity.
+#### Phase 8B.2 — COMPLETE
+Aangan public identity, original editable SVG roofline-and-road mark, light and dark wordmarks, compact icon and favicon, brand palette, shared navigation and account branding. Interactive visual and keyboard verification remain outstanding.
 
 #### Phase 8B.3 — NOT STARTED
 Website-wide visual refinement and responsive design polish. Complete 8B.2 and 8B.3 before 8C or Phase 9.

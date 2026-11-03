@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" role="img" aria-label="Aangan">
+  <rect width="56" height="56" rx="9" fill="#16323c"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5">
+    <path d="M5 26.5 28 8l23 18.5M12 23v23h32V23" stroke="#f8f6ef"/>
+    <path d="M21 46c0-7 13-8 13-14 0-3-2-5-5-7" stroke="#85c4b7"/>
+  </g>
+</svg>

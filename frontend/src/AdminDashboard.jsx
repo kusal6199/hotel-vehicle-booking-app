@@ -66,5 +66,5 @@ export default function AdminDashboard({ user }) {
   else if (page === 'vehicles') content = <VehicleManager user={user} />
   else if (page === 'reservations') content = <BookingList user={user} />
   else content = <section><h1>Page not found</h1><Link to="/admin-dashboard">Go to overview</Link></section>
-  return <div className="admin-layout"><aside className="admin-sidebar"><h2>Administration</h2><nav aria-label="Administration navigation">{links.map(([path, label]) => <NavLink key={label} end to={path ? `/admin-dashboard/${path}` : '/admin-dashboard'}>{label}</NavLink>)}</nav></aside><div className="admin-content">{content}</div></div>
+  return <div className="admin-layout"><aside className="admin-sidebar"><h2>Aangan administration</h2><nav aria-label="Administration navigation">{links.map(([path, label]) => <NavLink key={label} end to={path ? `/admin-dashboard/${path}` : '/admin-dashboard'}>{label}</NavLink>)}</nav></aside><div className="admin-content">{content}</div></div>
 }

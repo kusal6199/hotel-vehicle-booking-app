@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 228 56" role="img" aria-label="Aangan — stays and journeys">
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 26.5 27 8l23 18.5M11 23v23h32V23" stroke="#f8f6ef" stroke-width="2.5"/>
+    <path d="M20 46c0-7 13-8 13-14 0-3-2-5-5-7" stroke="#85c4b7" stroke-width="2.5"/>
+  </g>
+  <text x="63" y="35" fill="#f8f6ef" font-family="Georgia, 'Times New Roman', serif" font-size="32" font-weight="600" letter-spacing="-.8">Aangan</text>
+  <text x="65" y="48" fill="#c1d4cf" font-family="Arial, sans-serif" font-size="7" font-weight="600" letter-spacing="1.8">STAYS &amp; JOURNEYS</text>
+</svg>
