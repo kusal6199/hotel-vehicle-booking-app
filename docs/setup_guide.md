@@ -42,4 +42,6 @@ Before reserving, review the booking terms and cancellation policy and check the
 
 From a hotel or vehicle detail page, choose dates and (for a room) guest count, select **Review availability and price**, read the server-calculated summary, accept the terms and place a temporary reservation. The preview is not a hold. From Bookings, use demo payment or open the cancellation preview; confirm only after reviewing its simulated fee and refund. The final action rechecks current state.
 
+Guests who select a room or vehicle are guided to register or sign in; a customer returns to the selected listing and room afterward. Dates and other form entries must be entered again, then reviewed and explicitly confirmed. Vendor and administrator accounts cannot place customer bookings.
+
 After a confirmed, demo-paid booking has ended, a superuser can mark it completed in the React administration reservations page. Its customer can then submit one rating and comment from Bookings. Public listing pages display submitted reviews; no demo reviews are inserted automatically.

@@ -46,6 +46,8 @@ Safe repeatable local demo setup creates fictional Kathmandu hotels, rooms, vehi
 
 ### Phase 8B — IN PROGRESS
 
+Interim guest-booking authentication improvement: guest booking links now lead to customer registration or sign-in and return customers to the chosen listing; booking details must be reviewed again. Interactive browser verification remains outstanding.
+
 #### Phase 8B.1 — COMPLETE
 Customers can review their own paid, completed bookings once. Superusers complete eligible bookings after their end; completion records the actor and time. Public catalogs show actual averages, counts and paginated reviews. Interactive UI verification remains outstanding.
 

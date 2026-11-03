@@ -16,3 +16,5 @@ The public homepage and catalog share React listing cards and the existing read-
 The reviews app stores one review per booking. Superuser completion and customer review submission acquire the SQLite booking write lock and recheck eligibility. Public catalog queries use correlated aggregates for counts and averages; paginated review endpoints derive the listing through the booking. React renders customer review forms, public reviews and admin completion controls.
 
 The shared React header and footer use the Aangan SVG wordmark; account pages use the light-surface version. A compact SVG favicon is served from Vite's public assets. Shared CSS variables define the brand palette and system-font stack; navigation uses route-aware links and a labelled, expandable mobile menu. This identity does not change APIs or persistence.
+
+Guest booking actions carry an internal listing-and-room anchor through React Router state to registration and sign-in. Only validated hotel-room or vehicle detail paths may be used after customer authentication; users must re-enter and review booking details. No booking is created during authentication.

@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { OpenConversation } from './Conversations'
 import { PolicyContent, usePolicy } from './Policy'
 import { BookingReview } from './Reviews'
+import { bookingReturnPath } from './bookingReturn'
 
 function token() { return document.cookie.split('; ').find(part => part.startsWith('csrftoken='))?.split('=')[1] || '' }
 function localTime(value) { return new Date(value).toLocaleString(undefined, { timeZone: 'Asia/Kathmandu', dateStyle: 'medium', timeStyle: 'short' }) }
@@ -11,6 +12,7 @@ function money(value) { return `NPR ${value}` }
 async function request(path, data) {
   const response = await fetch(`/api/bookings/${path}`, data !== undefined ? { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': token() }, body: JSON.stringify(data) } : {})
   const result = await response.json().catch(() => ({}))
+  if (response.status === 401 || (response.status === 403 && result.detail === 'Authentication credentials were not provided.')) throw new Error('Your session has expired. Sign in again to continue.')
   if (!response.ok) throw new Error(result.detail || Object.values(result).flat().join(' ') || 'Unable to complete the request.')
   return result
 }
@@ -20,12 +22,13 @@ function ReservationReceipt({ booking }) {
 }
 
 export function ReservationForm({ user, type, id, capacity }) {
+  const { id: listingId } = useParams()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [review, setReview] = useState(null)
   const [booking, setBooking] = useState(null)
   const { policy, error: policyError } = usePolicy()
-  if (!user) return <p><Link to="/login">Sign in</Link> as a customer to reserve.</p>
+  if (!user) return <p><Link to="/register" state={{ returnTo: bookingReturnPath(type, listingId, id) }}>Create a customer account to reserve</Link>.</p>
   if (user.role !== 'customer') return <p>Only customer accounts can make reservations.</p>
   async function reviewBooking(event) {
     event.preventDefault(); setBusy(true); setError(''); setReview(null)

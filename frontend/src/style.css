@@ -209,3 +209,6 @@ main:has(.home-page), main:has(.catalog-page), main:has(.detail-page) { max-widt
   .site-header .nav-links button { align-self: start; margin-top: .4rem; }
   .site-header .nav-links .nav-register { align-self: start; padding: .6rem .9rem; margin-top: .25rem; }
 }
+
+.booking-auth-notice { padding: 1rem 1.2rem; margin: 1.2rem 0; border-left: 3px solid var(--teal); background: #edf5f1; color: var(--ink); border-radius: .35rem; }
+.booking-auth-notice p { margin: .4rem 0 0; }

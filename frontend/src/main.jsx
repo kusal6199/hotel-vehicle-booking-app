@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Link, NavLink, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import './style.css'
 import HotelManager from './HotelManager'
 import VehicleManager from './VehicleManager'
@@ -12,6 +12,7 @@ import { PolicyPage } from './Policy'
 import Home from './Home'
 import logoOnDark from './assets/brand/aangan-on-dark.svg'
 import logoOnLight from './assets/brand/aangan-on-light.svg'
+import { destinationAfterAuth, safeBookingReturn } from './bookingReturn'
 
 function csrfToken() {
   return document.cookie.split('; ').find(part => part.startsWith('csrftoken='))?.split('=')[1] || ''
@@ -27,20 +28,23 @@ async function request(path, data) {
 }
 
 function AuthForm({ register, onUser }) {
+  const location = useLocation()
+  const navigate = useNavigate()
+  const returnTo = safeBookingReturn(location.state?.returnTo)
   const [values, setValues] = useState({ username: '', email: '', password: '', password1: '', password2: '' })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const fields = register ? [['username', 'Username', 'text'], ['email', 'Email (optional)', 'email'], ['password1', 'Password', 'password'], ['password2', 'Confirm password', 'password']] : [['username', 'Username', 'text'], ['password', 'Password', 'password']]
   async function submit(event) {
     event.preventDefault(); setBusy(true); setError('')
-    try { const result = await request(register ? 'register/' : 'login/', values); onUser(result.user) }
+    try { const result = await request(register ? 'register/' : 'login/', values); const destination = destinationAfterAuth(result.user, returnTo); onUser(result.user); navigate(destination.path, { replace: true, state: destination.state }) }
     catch (err) { setError(err.message) }
     finally { setBusy(false) }
   }
-  return <section className="account-panel"><img className="account-logo" src={logoOnLight} alt="Aangan" /><h1>{register ? 'Create an account' : 'Sign in'}</h1><p>{register ? 'Create your Aangan account to plan your next stay or journey.' : 'Welcome back to Aangan.'}</p><form onSubmit={submit}>
+  return <section className="account-panel"><img className="account-logo" src={logoOnLight} alt="Aangan" /><h1>{register ? 'Create an account' : 'Sign in'}</h1><p>{register ? 'Create your Aangan account to plan your next stay or journey.' : 'Welcome back to Aangan.'}</p>{returnTo && <div className="booking-auth-notice" role="status"><strong>Continue your booking</strong><p>Create a customer account to book a hotel room or reserve a vehicle. Already registered? Sign in to continue.</p><p>After signing in, review your dates and booking details again.</p></div>}<form onSubmit={submit}>
     {fields.map(([name, label, type]) => <label key={name}>{label}<input name={name} type={type} value={values[name]} required={name !== 'email'} autoComplete={name === 'password2' ? 'new-password' : name === 'password1' ? 'new-password' : name === 'password' ? 'current-password' : name} onChange={event => setValues({ ...values, [name]: event.target.value })} /></label>)}
     {error && <p role="alert">{error}</p>}<button disabled={busy}>{busy ? 'Please wait…' : register ? 'Register' : 'Sign in'}</button>
-  </form><p><Link to={register ? '/login' : '/register'}>{register ? 'Already have an account? Sign in' : 'Need an account? Register'}</Link></p></section>
+  </form><p><Link to={register ? '/login' : '/register'} state={returnTo ? { returnTo } : null}>{register ? 'Already have an account? Sign in' : 'Need an account? Register'}</Link></p></section>
 }
 
 function Protected({ user, children }) {
