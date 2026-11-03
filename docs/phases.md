@@ -54,8 +54,8 @@ Customers can review their own paid, completed bookings once. Superusers complet
 #### Phase 8B.2 — COMPLETE
 Aangan public identity, original editable SVG roofline-and-road mark, light and dark wordmarks, compact icon and favicon, brand palette, shared navigation and account branding. Interactive visual and keyboard verification remain outstanding.
 
-#### Phase 8B.3 — NOT STARTED
-Website-wide visual refinement and responsive design polish. Complete 8B.2 and 8B.3 before 8C or Phase 9.
+#### Phase 8B.3 — COMPLETE
+Refined the homepage, listing cards and details, account forms, booking summaries, cancellation dialog and dashboard styling with responsive layouts. Interactive visual and keyboard checks remain outstanding.
 
 ### Phase 8C — NOT STARTED
 Integration verification, remaining documentation and final Phase 8 synchronization. Complete 8B and 8C before Phase 9.

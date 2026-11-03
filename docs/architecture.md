@@ -18,3 +18,5 @@ The reviews app stores one review per booking. Superuser completion and customer
 The shared React header and footer use the Aangan SVG wordmark; account pages use the light-surface version. A compact SVG favicon is served from Vite's public assets. Shared CSS variables define the brand palette and system-font stack; navigation uses route-aware links and a labelled, expandable mobile menu. This identity does not change APIs or persistence.
 
 Guest booking actions carry an internal listing-and-room anchor through React Router state to registration and sign-in. Only validated hotel-room or vehicle detail paths may be used after customer authentication; users must re-enter and review booking details. No booking is created during authentication.
+
+Phase 8B.3 refines shared typography, public catalog and detail styles, account and dashboard surfaces, booking forms and cancellation presentation without changing backend data or financial calculations.

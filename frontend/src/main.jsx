@@ -34,6 +34,7 @@ function AuthForm({ register, onUser }) {
   const [values, setValues] = useState({ username: '', email: '', password: '', password1: '', password2: '' })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
   const fields = register ? [['username', 'Username', 'text'], ['email', 'Email (optional)', 'email'], ['password1', 'Password', 'password'], ['password2', 'Confirm password', 'password']] : [['username', 'Username', 'text'], ['password', 'Password', 'password']]
   async function submit(event) {
     event.preventDefault(); setBusy(true); setError('')
@@ -42,7 +43,8 @@ function AuthForm({ register, onUser }) {
     finally { setBusy(false) }
   }
   return <section className="account-panel"><img className="account-logo" src={logoOnLight} alt="Aangan" /><h1>{register ? 'Create an account' : 'Sign in'}</h1><p>{register ? 'Create your Aangan account to plan your next stay or journey.' : 'Welcome back to Aangan.'}</p>{returnTo && <div className="booking-auth-notice" role="status"><strong>Continue your booking</strong><p>Create a customer account to book a hotel room or reserve a vehicle. Already registered? Sign in to continue.</p><p>After signing in, review your dates and booking details again.</p></div>}<form onSubmit={submit}>
-    {fields.map(([name, label, type]) => <label key={name}>{label}<input name={name} type={type} value={values[name]} required={name !== 'email'} autoComplete={name === 'password2' ? 'new-password' : name === 'password1' ? 'new-password' : name === 'password' ? 'current-password' : name} onChange={event => setValues({ ...values, [name]: event.target.value })} /></label>)}
+    {fields.map(([name, label, type]) => <label key={name}>{label}<input name={name} type={type === 'password' && showPassword ? 'text' : type} value={values[name]} required={name !== 'email'} autoComplete={name === 'password2' ? 'new-password' : name === 'password1' ? 'new-password' : name === 'password' ? 'current-password' : name} onChange={event => setValues({ ...values, [name]: event.target.value })} /></label>)}
+    <button type="button" className="password-toggle" aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}>{showPassword ? 'Hide password' : 'Show password'}</button>
     {error && <p role="alert">{error}</p>}<button disabled={busy}>{busy ? 'Please wait…' : register ? 'Register' : 'Sign in'}</button>
   </form><p><Link to={register ? '/login' : '/register'} state={returnTo ? { returnTo } : null}>{register ? 'Already have an account? Sign in' : 'Need an account? Register'}</Link></p></section>
 }
@@ -54,7 +56,7 @@ function Protected({ user, children }) {
 function Dashboard({ user }) {
   const [message, setMessage] = useState('Checking access…')
   useEffect(() => { request('dashboard/').then(() => setMessage('Your account is ready. View your relevant bookings below.')).catch(err => setMessage(err.message)) }, [])
-  return <section><h1>Welcome, {user.username}</h1><p>Account role: {user.role.replaceAll('_', ' ')}</p><p role="status">{message}</p><p><Link to="/bookings">View bookings</Link></p>{['customer', 'vehicle_owner'].includes(user.role) && <p><Link to="/conversations">Messages and fare offers</Link></p>}{['hotel_owner', 'super_admin'].includes(user.role) && <p><Link to="/manage-hotels">Manage hotels and rooms</Link></p>}{['vehicle_owner', 'super_admin'].includes(user.role) && <p><Link to="/manage-vehicles">Manage vehicles</Link></p>}</section>
+  return <section className="account-dashboard"><p className="eyebrow">YOUR AANGAN ACCOUNT</p><h1>Welcome, {user.username}</h1><p>Account role: {user.role.replaceAll('_', ' ')}</p><p role="status">{message}</p><div className="dashboard-links"><Link to="/bookings"><strong>Bookings</strong><span>View reservations and receipts</span></Link>{['customer', 'vehicle_owner'].includes(user.role) && <Link to="/conversations"><strong>Messages and fare offers</strong><span>View conversations about vehicle bookings</span></Link>}{['hotel_owner', 'super_admin'].includes(user.role) && <Link to="/manage-hotels"><strong>Hotels and rooms</strong><span>Manage your assigned properties</span></Link>}{['vehicle_owner', 'super_admin'].includes(user.role) && <Link to="/manage-vehicles"><strong>Vehicles</strong><span>Manage listings and availability</span></Link>}</div></section>
 }
 
 function App() {
