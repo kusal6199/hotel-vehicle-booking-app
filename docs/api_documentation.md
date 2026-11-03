@@ -28,6 +28,8 @@ Public catalog endpoints require no login and accept GET only. Lists return `cou
 
 Phase 8A demo listings use these existing endpoints; no demo-seed API was added. Demo images and descriptions are illustrative.
 
+Phase 8B.1 adds `average_rating` (null when unrated) and `review_count` to public hotel and vehicle catalog objects. `GET /api/reviews/hotels/<id>/` and `/api/reviews/vehicles/<id>/` return paginated public reviews with rating, comment, date and customer username; they expose no customer contact details. `GET /api/reviews/bookings/<id>/` returns the customer's own review or null, and `POST` accepts only `rating` (1–5) and a nonblank `comment` (maximum 2000 characters). Only an active customer may review their own paid, completed, ended booking once; POST uses session CSRF. No edit endpoint exists. `POST /api/bookings/<id>/complete/` accepts an empty JSON object from a superuser with CSRF and records the actor and timestamp after checking confirmed status, payment, no refund and end time. Ineligible state returns 409; inaccessible customer bookings return 404.
+
 - `GET /api/browse/hotels/`: optional case-insensitive `location`, minimum `guests` per room and `max_price` per night. Capacity and price must match the same manually available room. The displayed `min_price` is the lowest manually available room price at the hotel regardless of filters, or null if none. Hotels without available rooms remain visible without room filters.
 - `GET /api/browse/hotels/<id>/`: public hotel details and manually available rooms.
 - `GET /api/browse/vehicles/`: optional case-insensitive `location`, minimum `seats`, `max_price` for the road rate per day and `condition`. Only manually available vehicles are returned.
@@ -43,7 +45,7 @@ Bookings use session authentication; writes require `X-CSRFToken`. Only customer
 - Start must be in the future, end after start, and duration at most 365 days. Unavailable resources or overlapping active reservations return 409; nonexistent resources return 404. SQLite lock contention returns retryable 503.
 - `GET /api/bookings/` is paginated at 25; `GET /api/bookings/<id>/` is scoped to the customer, current listing owner or superuser. Unpaid elapsed holds are reported as `EXPIRED`, even before persistence. `expire_reservations` persists expired holds, and new reservations also persist expired holds on the same resource. There is no background scheduler.
 
-Status values are RESERVED, CONFIRMED, CANCELLED, COMPLETED and EXPIRED. Phase 5 creates RESERVED and expires elapsed holds; no public endpoint can arbitrarily change status. Demo payment confirms an active hold; eligible customer cancellation and simulated refunds are available. COMPLETED transitions remain for later work. Existing booking history prevents deleting its hotel, room or vehicle; management endpoints return 409.
+Status values are RESERVED, CONFIRMED, CANCELLED, COMPLETED and EXPIRED. Phase 5 creates RESERVED and expires elapsed holds; no public endpoint can arbitrarily change status. Demo payment confirms an active hold; eligible customer cancellation and simulated refunds are available. Superusers can complete eligible paid bookings after their end. Existing booking history prevents deleting its hotel, room or vehicle; management endpoints return 409.
 
 
 Vehicle booking conversations require an authenticated customer or the currently assigned vehicle owner; writes use session CSRF. They are private to the participants, including from superusers. Initiation is idempotent per booking and owner.

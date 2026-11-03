@@ -95,3 +95,16 @@ class VehicleBooking(APIView):
         data = form.validated_data
         booking = reserve(customer=request.user, kind="vehicle", resource_id=data["vehicle_id"], start_at=data["start_at"], end_at=data["end_at"], road_type=data["road_type"], quote_token=data.get("quote_token"), terms_accepted=data["terms_accepted"], terms_version=data["terms_version"])
         return Response(BookingSerializer(booking).data, status=status.HTTP_201_CREATED)
+
+
+class CompleteBooking(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request, booking_id):
+        from payments.views import require_empty_body
+        from .completion import complete_booking
+        require_empty_body(request)
+        if not request.user.is_superuser:
+            from rest_framework.exceptions import PermissionDenied
+            raise PermissionDenied('Super admin access required.')
+        return Response(BookingSerializer(complete_booking(request.user, booking_id)).data)

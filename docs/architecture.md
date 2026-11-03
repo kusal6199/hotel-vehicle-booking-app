@@ -1,5 +1,5 @@
 # Architecture
-Planned modular Django monolith with SQLite and a React SPA. The current application provides a health endpoint, session authentication, hotel/room and vehicle management, and public read-only catalog APIs a booking engine, simulated payments and database-backed vehicle reservation conversations with polling. Vite proxies `/api` to Django during development. Django sessions and CSRF protect authentication; React uses the same-origin Vite proxy. Django apps currently own accounts, hotels, vehicles, bookings, negotiations and simulated payments; reviews remain planned. Booking workflows and authorization will be documented as implemented.
+Planned modular Django monolith with SQLite and a React SPA. The current application provides a health endpoint, session authentication, hotel/room and vehicle management, and public read-only catalog APIs a booking engine, simulated payments and database-backed vehicle reservation conversations with polling. Vite proxies `/api` to Django during development. Django sessions and CSRF protect authentication; React uses the same-origin Vite proxy. Django apps currently own accounts, hotels, vehicles, bookings, negotiations and simulated payments; reviews are implemented. Booking workflows and authorization will be documented as implemented.
 
 ```mermaid
 graph LR
@@ -12,3 +12,5 @@ The current booking policy is defined in Django and exposed read-only to the Rea
 Django calculates booking previews and signs the displayed details; the reservation service rechecks the quote, price and availability under its existing SQLite write lock. Cancellation preview and execution share the same server-side calculation. React presents the guided flow and receipt-style history.
 
 The public homepage and catalog share React listing cards and the existing read-only catalog APIs. The homepage sends only supported location and room-guest or vehicle-seat filters; dates are selected in the existing reservation form. A bundled generated hero and CSS fallbacks do not replace vendor-uploaded listing images. The redesign does not change authorization, prices, booking services or database schema.
+
+The reviews app stores one review per booking. Superuser completion and customer review submission acquire the SQLite booking write lock and recheck eligibility. Public catalog queries use correlated aggregates for counts and averages; paginated review endpoints derive the listing through the booking. React renders customer review forms, public reviews and admin completion controls.

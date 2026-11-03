@@ -26,6 +26,8 @@ class Booking(models.Model):
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.RESERVED)
     guests = models.PositiveSmallIntegerField(null=True, blank=True)
     cancelled_at = models.DateTimeField(null=True, blank=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+    completed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='completed_bookings', null=True, blank=True)
     terms_version = models.CharField(max_length=32, null=True, blank=True)
     terms_accepted_at = models.DateTimeField(null=True, blank=True)
     unit_price = models.DecimalField(max_digits=10, decimal_places=2)

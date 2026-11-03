@@ -178,3 +178,11 @@ main:has(.home-page), main:has(.catalog-page), main:has(.detail-page) { max-widt
   .site-footer > div { grid-template-columns: 1fr 1fr; }
   .site-footer > div > div:first-child { grid-column: 1 / -1; }
 }
+
+.review-summary { color: var(--teal-dark); font-size: .9rem; }
+.listing-reviews { margin-top: 2rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+.review-item { padding: 1rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.review-item p { white-space: pre-line; }
+.review-form { margin-top: 1.5rem; }
+.rating-choices { border: 1px solid var(--line); border-radius: .5rem; display: flex; flex-wrap: wrap; gap: .75rem; }
+.rating-choices label { display: flex; align-items: center; gap: .25rem; font-weight: normal; }

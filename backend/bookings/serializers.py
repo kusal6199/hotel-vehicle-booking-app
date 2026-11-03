@@ -75,7 +75,7 @@ class BookingSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Booking
-        fields = ("id", "customer_name", "room", "vehicle", "resource_name", "road_type", "start_at", "end_at", "created_at", "expires_at", "cancelled_at", "status", "unit_price", "total_price", "payment", "terms_version", "terms_accepted_at", "guests", "billing_units", "negotiated", "estimated_cancellation")
+        fields = ("id", "customer_name", "room", "vehicle", "resource_name", "road_type", "start_at", "end_at", "created_at", "expires_at", "cancelled_at", "completed_at", "completed_by", "status", "unit_price", "total_price", "payment", "terms_version", "terms_accepted_at", "guests", "billing_units", "negotiated", "estimated_cancellation")
         read_only_fields = fields
 
     def get_status(self, obj):

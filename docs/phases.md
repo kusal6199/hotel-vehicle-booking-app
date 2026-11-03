@@ -44,8 +44,16 @@ Resume unfinished Phase 7.1 work before Phase 8.
 ### Phase 8A — COMPLETE
 Safe repeatable local demo setup creates fictional Kathmandu hotels, rooms, vehicles and accounts, with illustrative generated images and private credentials. Existing records are preserved. Interactive browser verification remains outstanding.
 
-### Phase 8B — NOT STARTED
-Ratings and reviews for completed bookings, ownership and uniqueness enforcement, averages, a secure completion mechanism if needed, and tests.
+### Phase 8B — IN PROGRESS
+
+#### Phase 8B.1 — COMPLETE
+Customers can review their own paid, completed bookings once. Superusers complete eligible bookings after their end; completion records the actor and time. Public catalogs show actual averages, counts and paginated reviews. Interactive UI verification remains outstanding.
+
+#### Phase 8B.2 — NOT STARTED
+Original SVG logo, favicon and consistent brand identity.
+
+#### Phase 8B.3 — NOT STARTED
+Website-wide visual refinement and responsive design polish. Complete 8B.2 and 8B.3 before 8C or Phase 9.
 
 ### Phase 8C — NOT STARTED
 Integration verification, remaining documentation and final Phase 8 synchronization. Complete 8B and 8C before Phase 9.
