@@ -45,3 +45,5 @@ From a hotel or vehicle detail page, choose dates and (for a room) guest count, 
 Guests who select a room or vehicle are guided to register or sign in; a customer returns to the selected listing and room afterward. Dates and other form entries must be entered again, then reviewed and explicitly confirmed. Vendor and administrator accounts cannot place customer bookings.
 
 After a confirmed, demo-paid booking has ended, a superuser can mark it completed in the React administration reservations page. Its customer can then submit one rating and comment from Bookings. Public listing pages display submitted reviews; no demo reviews are inserted automatically.
+
+See [manual testing checklist](manual_testing_checklist.md) for safe demo journeys and the outstanding browser, mobile and keyboard checks.

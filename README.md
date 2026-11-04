@@ -8,3 +8,5 @@ See the [setup guide](docs/setup_guide.md) for local execution and the optional 
 The public homepage and catalogs use live listings and locally bundled decorative imagery. Search by location and capacity; choose dates and review availability on a listing detail page. See [image sources](docs/image_sources.md). Manual interactive verification of the redesigned pages remains outstanding.
 
 Superusers can mark paid, confirmed bookings completed after their end time; customers may then submit one 1–5 star review with a comment. Public listings show real review counts and averages. The customer-facing identity is **Aangan**; the academic project remains the Hotel and Vehicle Booking System. Guest booking actions guide visitors to register or sign in and return customers to the selected listing.
+
+Phase 8C automated integration checks are complete. Browser, mobile and keyboard verification remains outstanding; use the [manual testing checklist](docs/manual_testing_checklist.md) for a college demonstration.

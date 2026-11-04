@@ -38,13 +38,11 @@ Customer booking now includes guest selection, server-calculated availability/pr
 ### Phase 7.1C — COMPLETE
 Responsive public homepage, catalog and detail layouts use actual listings, supported search filters, vendor uploads and a locally bundled generated travel image. Booking receipts and statuses retain the existing server-driven workflow. Image provenance is recorded in image_sources.md. Interactive visual and keyboard verification is outstanding; see testing.md.
 
-Resume unfinished Phase 7.1 work before Phase 8.
-
-## Phase 8 — IN PROGRESS
+## Phase 8 — COMPLETE
 ### Phase 8A — COMPLETE
 Safe repeatable local demo setup creates fictional Kathmandu hotels, rooms, vehicles and accounts, with illustrative generated images and private credentials. Existing records are preserved. Interactive browser verification remains outstanding.
 
-### Phase 8B — IN PROGRESS
+### Phase 8B — COMPLETE
 
 Interim guest-booking authentication improvement: guest booking links now lead to customer registration or sign-in and return customers to the chosen listing; booking details must be reviewed again. Interactive browser verification remains outstanding.
 
@@ -57,8 +55,8 @@ Aangan public identity, original editable SVG roofline-and-road mark, light and 
 #### Phase 8B.3 — COMPLETE
 Refined the homepage, listing cards and details, account forms, booking summaries, cancellation dialog and dashboard styling with responsive layouts. Interactive visual and keyboard checks remain outstanding.
 
-### Phase 8C — NOT STARTED
-Integration verification, remaining documentation and final Phase 8 synchronization. Complete 8B and 8C before Phase 9.
+### Phase 8C — COMPLETE
+Isolated hotel and vehicle API journeys, full regression and security checks, local demo-data inspection and a manual browser checklist are documented. Browser, visual and keyboard interactions remain unverified because no browser surface was available. Phase 8 automated integration work is complete; manual checks remain outstanding.
 
 ## Phase 9 — NOT STARTED
 Acceptance: customer and vendor dashboards, booking history, management workflows and basic admin reporting.
