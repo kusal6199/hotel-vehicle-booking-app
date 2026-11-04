@@ -67,6 +67,7 @@ class VehicleRequest(VehiclePreviewRequest, ConsentSerializer):
 class BookingSerializer(serializers.ModelSerializer):
     status = serializers.SerializerMethodField()
     resource_name = serializers.SerializerMethodField()
+    owner_name = serializers.SerializerMethodField()
     customer_name = serializers.CharField(source="customer.username", read_only=True)
     payment = PaymentSerializer(read_only=True, allow_null=True)
     billing_units = serializers.SerializerMethodField()
@@ -75,7 +76,7 @@ class BookingSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Booking
-        fields = ("id", "customer_name", "room", "vehicle", "resource_name", "road_type", "start_at", "end_at", "created_at", "expires_at", "cancelled_at", "completed_at", "completed_by", "status", "unit_price", "total_price", "payment", "terms_version", "terms_accepted_at", "guests", "billing_units", "negotiated", "estimated_cancellation")
+        fields = ("id", "customer_name", "room", "vehicle", "resource_name", "owner_name", "road_type", "start_at", "end_at", "created_at", "expires_at", "cancelled_at", "completed_at", "completed_by", "status", "unit_price", "total_price", "payment", "terms_version", "terms_accepted_at", "guests", "billing_units", "negotiated", "estimated_cancellation")
         read_only_fields = fields
 
     def get_status(self, obj):
@@ -83,6 +84,9 @@ class BookingSerializer(serializers.ModelSerializer):
 
     def get_resource_name(self, obj):
         return f"{obj.room.hotel.name}: {obj.room.name}" if obj.room_id else obj.vehicle.name
+
+    def get_owner_name(self, obj):
+        return obj.room.hotel.owner.username if obj.room_id else obj.vehicle.owner.username
 
     def get_billing_units(self, obj):
         from .services import billable_days

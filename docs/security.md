@@ -27,3 +27,5 @@ Guest booking return destinations are restricted to internal hotel-room or vehic
 Phase 8C added isolated CSRF-enforced API journeys that cross registration, pricing, consent, payment, refund, negotiation, completion and review boundaries. The frontend return-path tests do not prove browser interactions; those remain on the manual checklist.
 
 The Phase 9A booking summary uses the same server-side customer/current-owner/superuser scope as booking history, including its recent records. It is read-only and does not provide cross-vendor access or financial aggregates.
+
+Booking filters operate only on the existing authorized history queryset. Reference, search and resource filters cannot expand that scope; ordering is restricted and inputs are validated. Filtering is read-only and does not alter expiry, prices or financial records.

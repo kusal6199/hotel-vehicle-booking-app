@@ -64,8 +64,8 @@ Acceptance: customer and vendor dashboards, booking history, management workflow
 ### Phase 9A — COMPLETE
 Role-scoped booking overview and recent reservations on customer, vendor and superuser dashboards; admin overview includes customer and manually available-room counts. Existing booking and management workflows remain in use. Browser verification is outstanding.
 
-### Phase 9B — NOT STARTED
-Booking history search, filtering and management improvements with server-side role scoping and pagination.
+### Phase 9B — COMPLETE
+Role-scoped booking search, validated type/status/date/period/road filters, stable sorting, existing pagination and direct booking links in history and dashboards. Interactive browser and mobile verification remain outstanding.
 
 ### Phase 9C — NOT STARTED
 Basic role-scoped reports, simulated payment and refund aggregates, regression testing and final Phase 9 integration.

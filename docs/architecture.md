@@ -21,4 +21,6 @@ Guest booking actions carry an internal listing-and-room anchor through React Ro
 
 Phase 8B.3 refines shared typography, public catalog and detail styles, account and dashboard surfaces, booking forms and cancellation presentation without changing backend data or financial calculations.
 
-Phase 9A shares the existing booking ownership scope between history and a read-only dashboard summary. Django counts statuses and upcoming bookings, including elapsed unpaid holds as expired, and returns at most five recent scoped bookings. The same React component is used by customer, vendor and superuser dashboards. Filters and financial reporting are later increments.
+Phase 9A shares the existing booking ownership scope between history and a read-only dashboard summary. Django counts statuses and upcoming bookings, including elapsed unpaid holds as expired, and returns at most five recent scoped bookings. The same React component is used by customer, vendor and superuser dashboards.
+
+Phase 9B applies validated booking-history filters in Django after the existing role scope, using Kathmandu start/end-date boundaries and stable created-time/id sorting. The React history sends filters as query parameters and uses existing paginated results; direct dashboard links select a scoped booking reference. Financial reports remain in Phase 9C.

@@ -1,7 +1,9 @@
+from datetime import datetime, time, timedelta
+from zoneinfo import ZoneInfo
 from django.conf import settings
 from django.db.models import Count, Q
 from django.utils import timezone
-from rest_framework import generics, permissions, status
+from rest_framework import generics, permissions, serializers, status
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -23,7 +25,7 @@ class BookingPagination(PageNumberPagination):
 
 
 def scoped_bookings(user):
-    queryset = Booking.objects.select_related('customer', 'room__hotel', 'vehicle', 'payment__refund')
+    queryset = Booking.objects.select_related('customer', 'room__hotel__owner', 'vehicle__owner', 'payment__refund')
     if user.is_superuser:
         return queryset
     if user.role == User.Role.CUSTOMER:
@@ -35,13 +37,97 @@ def scoped_bookings(user):
     return queryset.none()
 
 
+class BookingFilters(serializers.Serializer):
+    type = serializers.ChoiceField(choices=['hotel', 'vehicle'], required=False)
+    status = serializers.ChoiceField(choices=Booking.Status.values, required=False)
+    date_from = serializers.DateField(required=False)
+    date_to = serializers.DateField(required=False)
+    end_from = serializers.DateField(required=False)
+    end_to = serializers.DateField(required=False)
+    period = serializers.ChoiceField(choices=['upcoming', 'current', 'past'], required=False)
+    ordering = serializers.ChoiceField(choices=['newest', 'oldest'], required=False, default='newest')
+    search = serializers.CharField(required=False, allow_blank=True, max_length=100, trim_whitespace=True)
+    reference = serializers.IntegerField(required=False, min_value=1, max_value=9223372036854775807)
+    resource_id = serializers.IntegerField(required=False, min_value=1, max_value=9223372036854775807)
+    room_id = serializers.IntegerField(required=False, min_value=1, max_value=9223372036854775807)
+    road_type = serializers.ChoiceField(choices=Booking.RoadType.values, required=False)
+
+    def validate(self, attrs):
+        for first, last in [('date_from', 'date_to'), ('end_from', 'end_to')]:
+            if attrs.get(first) and attrs.get(last) and attrs[first] > attrs[last]:
+                raise serializers.ValidationError({last: 'End date must not precede start date.'})
+            if attrs.get(first) and attrs[first].year < 2:
+                raise serializers.ValidationError({first: 'Date is out of range.'})
+            if attrs.get(last) and attrs[last].isoformat() == '9999-12-31':
+                raise serializers.ValidationError({last: 'Date is out of range.'})
+        if (attrs.get('resource_id') and not attrs.get('type')) or (attrs.get('room_id') and attrs.get('type') != 'hotel'):
+            raise serializers.ValidationError('Choose the relevant booking type for the resource filter.')
+        if attrs.get('road_type') and attrs.get('type') != 'vehicle':
+            raise serializers.ValidationError({'road_type': 'Choose vehicle bookings to filter road type.'})
+        return attrs
+
+
+def filtered_bookings(user, query_params):
+    allowed = set(BookingFilters().fields) | {'page'}
+    if set(query_params) - allowed:
+        raise serializers.ValidationError('Unknown booking filter.')
+    if any(len(query_params.getlist(key)) != 1 for key in query_params):
+        raise serializers.ValidationError('Each booking filter may be supplied only once.')
+    form = BookingFilters(data=query_params)
+    form.is_valid(raise_exception=True)
+    data = form.validated_data
+    queryset = scoped_bookings(user)
+    now = timezone.now()
+    if data.get('type') == 'hotel':
+        queryset = queryset.filter(room__isnull=False)
+    elif data.get('type') == 'vehicle':
+        queryset = queryset.filter(vehicle__isnull=False)
+    if data.get('status') == Booking.Status.EXPIRED:
+        queryset = queryset.filter(Q(status=Booking.Status.EXPIRED) | Q(status=Booking.Status.RESERVED, expires_at__lte=now))
+    elif data.get('status') == Booking.Status.RESERVED:
+        queryset = queryset.filter(status=Booking.Status.RESERVED, expires_at__gt=now)
+    elif data.get('status'):
+        queryset = queryset.filter(status=data['status'])
+    tz = ZoneInfo('Asia/Kathmandu')
+    if data.get('date_from'):
+        queryset = queryset.filter(start_at__gte=datetime.combine(data['date_from'], time.min, tzinfo=tz))
+    if data.get('date_to'):
+        queryset = queryset.filter(start_at__lt=datetime.combine(data['date_to'] + timedelta(days=1), time.min, tzinfo=tz))
+    if data.get('end_from'):
+        queryset = queryset.filter(end_at__gte=datetime.combine(data['end_from'], time.min, tzinfo=tz))
+    if data.get('end_to'):
+        queryset = queryset.filter(end_at__lt=datetime.combine(data['end_to'] + timedelta(days=1), time.min, tzinfo=tz))
+    if data.get('period') == 'upcoming':
+        queryset = queryset.filter(start_at__gt=now)
+    elif data.get('period') == 'current':
+        queryset = queryset.filter(start_at__lte=now, end_at__gt=now)
+    elif data.get('period') == 'past':
+        queryset = queryset.filter(end_at__lte=now)
+    if data.get('resource_id'):
+        queryset = queryset.filter(**({'room__hotel_id': data['resource_id']} if data['type'] == 'hotel' else {'vehicle_id': data['resource_id']}))
+    if data.get('room_id'):
+        queryset = queryset.filter(room_id=data['room_id'])
+    if data.get('road_type'):
+        queryset = queryset.filter(road_type=data['road_type'])
+    if data.get('reference'):
+        queryset = queryset.filter(pk=data['reference'])
+    if data.get('search'):
+        term = data['search']
+        condition = Q(room__hotel__name__icontains=term) | Q(room__name__icontains=term) | Q(vehicle__name__icontains=term)
+        number = term[1:] if term.startswith('#') else term
+        if number.isascii() and number.isdecimal() and len(number) <= 18:
+            condition |= Q(pk=int(number))
+        queryset = queryset.filter(condition)
+    return queryset.order_by('created_at', 'id') if data['ordering'] == 'oldest' else queryset.order_by('-created_at', '-id')
+
+
 class BookingList(generics.ListAPIView):
     permission_classes = [permissions.IsAuthenticated]
     serializer_class = BookingSerializer
     pagination_class = BookingPagination
 
     def get_queryset(self):
-        return scoped_bookings(self.request.user).order_by('-created_at', '-id')
+        return filtered_bookings(self.request.user, self.request.query_params)
 
 
 class DashboardSummary(APIView):
@@ -71,7 +157,7 @@ class BookingDetail(generics.RetrieveAPIView):
     serializer_class = BookingSerializer
 
     def get_queryset(self):
-        return BookingList.get_queryset(self)
+        return scoped_bookings(self.request.user)
 
 
 class CurrentPolicy(APIView):

@@ -48,4 +48,4 @@ After a confirmed, demo-paid booking has ended, a superuser can mark it complete
 
 See [manual testing checklist](manual_testing_checklist.md) for safe demo journeys and the outstanding browser, mobile and keyboard checks.
 
-The Dashboard shows role-scoped booking counts and recent reservations. Superusers see the overview in administration. Use the booking history link to inspect receipts, guest counts, payment status and conversations. Booking filters and financial reports are not yet implemented.
+The Dashboard shows role-scoped booking counts and recent reservations. Superusers see the overview in administration. Use the booking history link to inspect receipts, guest counts, payment status and conversations. Search by name or reference and filter by type, status, start/end dates, time period or road type; financial reports are not yet implemented.

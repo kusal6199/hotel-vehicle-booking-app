@@ -28,7 +28,8 @@ Interactive browser, mobile and keyboard verification is **not yet verified**. R
 
 ## Responsive and accessibility review
 
-- [ ] Open customer, hotel-owner, vehicle-owner and superuser dashboards. Expected: summary counts and recent bookings match each role's own accessible booking history; expired unpaid holds show as expired. The superuser overview shows customer and available-room counts. Booking filters and simulated payment/refund reports are not implemented yet and will be checked in Phases 9B/9C.
+- [ ] Open customer, hotel-owner, vehicle-owner and superuser dashboards. Expected: summary counts and recent bookings match each role's own accessible booking history; expired unpaid holds show as expired. The superuser overview shows customer and available-room counts. Simulated payment/refund reports are not implemented yet and will be checked in Phase 9C.
+- [ ] As each role, open Bookings and filter by hotel/vehicle, status, upcoming/current/past and Kathmandu start/end-date ranges. Search a listing or room name and a reference with or without `#`; select oldest/newest, use previous/next when enough records exist, and select Clear filters. Expected: only authorized matches appear, counts and pages agree, and clearing restores all accessible bookings. Select a dashboard row or View booking details and verify it opens the selected scoped booking. Test filters and actions on mobile and with a keyboard. Simulated financial reports remain Phase 9C work.
 
 - [ ] Check homepage, listing, detail, auth, booking, dashboard and footer at desktop, tablet and narrow mobile widths. Expected: readable text, appropriately cropped images, no unwanted page-level horizontal scrolling and usable controls.
 - [ ] Navigate by keyboard through the menu, search, form controls, review choices and cancellation dialog. Expected: visible focus, meaningful labels, menu expanded state, and dialog controls reachable and dismissible.
