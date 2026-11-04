@@ -10,3 +10,5 @@ The public homepage and catalogs use live listings and locally bundled decorativ
 Superusers can mark paid, confirmed bookings completed after their end time; customers may then submit one 1–5 star review with a comment. Public listings show real review counts and averages. The customer-facing identity is **Aangan**; the academic project remains the Hotel and Vehicle Booking System. Guest booking actions guide visitors to register or sign in and return customers to the selected listing.
 
 Phase 8C automated integration checks are complete. Browser, mobile and keyboard verification remains outstanding; use the [manual testing checklist](docs/manual_testing_checklist.md) for a college demonstration.
+
+Phase 9A adds booking overview counts and recent reservations scoped to each customer, vendor or superuser dashboard. Search and financial reports remain in later Phase 9 increments.

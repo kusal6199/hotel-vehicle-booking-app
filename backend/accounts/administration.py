@@ -9,7 +9,7 @@ from rest_framework.views import APIView
 
 from bookings.models import Booking
 from bookings.services import Busy
-from hotels.models import Hotel
+from hotels.models import Hotel, Room
 from vehicles.models import Vehicle
 from .models import User
 from .views import RegistrationForm
@@ -126,6 +126,6 @@ class Overview(APIView):
 
     def get(self, request):
         users = User.objects.filter(is_superuser=False)
-        return Response({'users': User.objects.count(), 'hotel_owners': users.filter(role=User.Role.HOTEL_OWNER).count(),
+        return Response({'users': User.objects.count(), 'customers': users.filter(role=User.Role.CUSTOMER).count(), 'hotel_owners': users.filter(role=User.Role.HOTEL_OWNER).count(),
                          'vehicle_owners': users.filter(role=User.Role.VEHICLE_OWNER).count(),
-                         'hotels': Hotel.objects.count(), 'vehicles': Vehicle.objects.count(), 'reservations': Booking.objects.count()})
+                         'hotels': Hotel.objects.count(), 'available_rooms': Room.objects.filter(is_available=True).count(), 'vehicles': Vehicle.objects.count(), 'reservations': Booking.objects.count()})

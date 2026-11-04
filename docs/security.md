@@ -25,3 +25,5 @@ Only active superusers can complete a confirmed, paid, unrefunded booking after 
 Guest booking return destinations are restricted to internal hotel-room or vehicle detail paths and validated again after authentication. Invalid or external destinations fall back to the dashboard. Public registration still creates customers only; existing vendor and superuser sessions remain unable to book. No reservation or terms consent is submitted automatically.
 
 Phase 8C added isolated CSRF-enforced API journeys that cross registration, pricing, consent, payment, refund, negotiation, completion and review boundaries. The frontend return-path tests do not prove browser interactions; those remain on the manual checklist.
+
+The Phase 9A booking summary uses the same server-side customer/current-owner/superuser scope as booking history, including its recent records. It is read-only and does not provide cross-vendor access or financial aggregates.

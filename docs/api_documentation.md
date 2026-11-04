@@ -45,6 +45,8 @@ Bookings use session authentication; writes require `X-CSRFToken`. Only customer
 - Start must be in the future, end after start, and duration at most 365 days. Unavailable resources or overlapping active reservations return 409; nonexistent resources return 404. SQLite lock contention returns retryable 503.
 - `GET /api/bookings/` is paginated at 25; `GET /api/bookings/<id>/` is scoped to the customer, current listing owner or superuser. Unpaid elapsed holds are reported as `EXPIRED`, even before persistence. `expire_reservations` persists expired holds, and new reservations also persist expired holds on the same resource. There is no background scheduler.
 
+- `GET /api/bookings/dashboard/` requires a session and returns `summary` counts for total, reserved, confirmed, cancelled, completed, expired, upcoming, hotel and vehicle bookings plus up to five recent booking records. Scope is identical to booking history: customer-owned, currently assigned vendor listings or all for a superuser. Reserved holds past expiry count as expired without updating the database; upcoming includes active holds or confirmed bookings with a future start.
+
 Status values are RESERVED, CONFIRMED, CANCELLED, COMPLETED and EXPIRED. Phase 5 creates RESERVED and expires elapsed holds; no public endpoint can arbitrarily change status. Demo payment confirms an active hold; eligible customer cancellation and simulated refunds are available. Superusers can complete eligible paid bookings after their end. Existing booking history prevents deleting its hotel, room or vehicle; management endpoints return 409.
 
 

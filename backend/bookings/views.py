@@ -1,4 +1,6 @@
 from django.conf import settings
+from django.db.models import Count, Q
+from django.utils import timezone
 from rest_framework import generics, permissions, status
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
@@ -20,23 +22,48 @@ class BookingPagination(PageNumberPagination):
     page_size = 25
 
 
+def scoped_bookings(user):
+    queryset = Booking.objects.select_related('customer', 'room__hotel', 'vehicle', 'payment__refund')
+    if user.is_superuser:
+        return queryset
+    if user.role == User.Role.CUSTOMER:
+        return queryset.filter(customer=user)
+    if user.role == User.Role.HOTEL_OWNER:
+        return queryset.filter(room__hotel__owner=user)
+    if user.role == User.Role.VEHICLE_OWNER:
+        return queryset.filter(vehicle__owner=user)
+    return queryset.none()
+
+
 class BookingList(generics.ListAPIView):
     permission_classes = [permissions.IsAuthenticated]
     serializer_class = BookingSerializer
     pagination_class = BookingPagination
 
     def get_queryset(self):
-        user = self.request.user
-        queryset = Booking.objects.select_related("customer", "room__hotel", "vehicle", "payment__refund").order_by("-created_at", "-id")
-        if user.is_superuser:
-            return queryset
-        if user.role == User.Role.CUSTOMER:
-            return queryset.filter(customer=user)
-        if user.role == User.Role.HOTEL_OWNER:
-            return queryset.filter(room__hotel__owner=user)
-        if user.role == User.Role.VEHICLE_OWNER:
-            return queryset.filter(vehicle__owner=user)
-        return queryset.none()
+        return scoped_bookings(self.request.user).order_by('-created_at', '-id')
+
+
+class DashboardSummary(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        now = timezone.now()
+        bookings = scoped_bookings(request.user)
+        active_hold = Q(status=Booking.Status.RESERVED, expires_at__gt=now)
+        expired = Q(status=Booking.Status.EXPIRED) | Q(status=Booking.Status.RESERVED, expires_at__lte=now)
+        summary = bookings.aggregate(
+            total=Count('id'), reserved=Count('id', filter=active_hold),
+            confirmed=Count('id', filter=Q(status=Booking.Status.CONFIRMED)),
+            cancelled=Count('id', filter=Q(status=Booking.Status.CANCELLED)),
+            completed=Count('id', filter=Q(status=Booking.Status.COMPLETED)),
+            expired=Count('id', filter=expired),
+            upcoming=Count('id', filter=(active_hold | Q(status=Booking.Status.CONFIRMED)) & Q(start_at__gt=now)),
+            hotels=Count('id', filter=Q(room__isnull=False)),
+            vehicles=Count('id', filter=Q(vehicle__isnull=False)),
+        )
+        recent = bookings.order_by('-created_at', '-id')[:5]
+        return Response({'summary': summary, 'recent': BookingSerializer(recent, many=True).data})
 
 
 class BookingDetail(generics.RetrieveAPIView):

@@ -47,3 +47,5 @@ Guests who select a room or vehicle are guided to register or sign in; a custome
 After a confirmed, demo-paid booking has ended, a superuser can mark it completed in the React administration reservations page. Its customer can then submit one rating and comment from Bookings. Public listing pages display submitted reviews; no demo reviews are inserted automatically.
 
 See [manual testing checklist](manual_testing_checklist.md) for safe demo journeys and the outstanding browser, mobile and keyboard checks.
+
+The Dashboard shows role-scoped booking counts and recent reservations. Superusers see the overview in administration. Use the booking history link to inspect receipts, guest counts, payment status and conversations. Booking filters and financial reports are not yet implemented.

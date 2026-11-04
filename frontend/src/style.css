@@ -319,3 +319,15 @@ label { font-size: .94rem; }
   .vehicle-facts p { min-width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0s !important; } }
+
+.dashboard-bookings { border-top: 1px solid var(--line); margin-top: 2rem; padding-top: 1.5rem; }
+.dashboard-heading { display: flex; justify-content: space-between; align-items: end; gap: 1rem; flex-wrap: wrap; }
+.dashboard-heading h2 { margin: 0; }
+.dashboard-heading p, .dashboard-note { color: var(--muted); font-size: .9rem; }
+.booking-summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .6rem; margin: 1.3rem 0 2rem; }
+.booking-summary-item { border: 1px solid var(--line); padding: .8rem; display: grid; gap: .3rem; }
+.booking-summary-item span { color: var(--muted); font-size: .85rem; }
+.booking-summary-item strong { font-size: 1.45rem; color: var(--navy); }
+.dashboard-bookings table { min-width: 40rem; }
+.dashboard-bookings td, .dashboard-bookings th { vertical-align: top; }
+.dashboard-bookings td small { color: var(--muted); }

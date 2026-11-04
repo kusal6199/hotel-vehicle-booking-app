@@ -10,6 +10,7 @@ import { Conversation, ConversationList } from './Conversations'
 import AdminDashboard from './AdminDashboard'
 import { PolicyPage } from './Policy'
 import Home from './Home'
+import BookingDashboard from './BookingDashboard'
 import logoOnDark from './assets/brand/aangan-on-dark.svg'
 import logoOnLight from './assets/brand/aangan-on-light.svg'
 import { destinationAfterAuth, safeBookingReturn } from './bookingReturn'
@@ -56,7 +57,7 @@ function Protected({ user, children }) {
 function Dashboard({ user }) {
   const [message, setMessage] = useState('Checking access…')
   useEffect(() => { request('dashboard/').then(() => setMessage('Your account is ready. View your relevant bookings below.')).catch(err => setMessage(err.message)) }, [])
-  return <section className="account-dashboard"><p className="eyebrow">YOUR AANGAN ACCOUNT</p><h1>Welcome, {user.username}</h1><p>Account role: {user.role.replaceAll('_', ' ')}</p><p role="status">{message}</p><div className="dashboard-links"><Link to="/bookings"><strong>Bookings</strong><span>View reservations and receipts</span></Link>{['customer', 'vehicle_owner'].includes(user.role) && <Link to="/conversations"><strong>Messages and fare offers</strong><span>View conversations about vehicle bookings</span></Link>}{['hotel_owner', 'super_admin'].includes(user.role) && <Link to="/manage-hotels"><strong>Hotels and rooms</strong><span>Manage your assigned properties</span></Link>}{['vehicle_owner', 'super_admin'].includes(user.role) && <Link to="/manage-vehicles"><strong>Vehicles</strong><span>Manage listings and availability</span></Link>}</div></section>
+  return <section className="account-dashboard"><p className="eyebrow">YOUR AANGAN ACCOUNT</p><h1>Welcome, {user.username}</h1><p>Account role: {user.role.replaceAll('_', ' ')}</p><p role="status">{message}</p><div className="dashboard-links"><Link to="/bookings"><strong>Bookings</strong><span>View reservations and receipts</span></Link>{['customer', 'vehicle_owner'].includes(user.role) && <Link to="/conversations"><strong>Messages and fare offers</strong><span>View conversations about vehicle bookings</span></Link>}{['hotel_owner', 'super_admin'].includes(user.role) && <Link to="/manage-hotels"><strong>Hotels and rooms</strong><span>Manage your assigned properties</span></Link>}{['vehicle_owner', 'super_admin'].includes(user.role) && <Link to="/manage-vehicles"><strong>Vehicles</strong><span>Manage listings and availability</span></Link>}</div><BookingDashboard /></section>
 }
 
 function App() {

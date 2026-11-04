@@ -20,3 +20,5 @@ The shared React header and footer use the Aangan SVG wordmark; account pages us
 Guest booking actions carry an internal listing-and-room anchor through React Router state to registration and sign-in. Only validated hotel-room or vehicle detail paths may be used after customer authentication; users must re-enter and review booking details. No booking is created during authentication.
 
 Phase 8B.3 refines shared typography, public catalog and detail styles, account and dashboard surfaces, booking forms and cancellation presentation without changing backend data or financial calculations.
+
+Phase 9A shares the existing booking ownership scope between history and a read-only dashboard summary. Django counts statuses and upcoming bookings, including elapsed unpaid holds as expired, and returns at most five recent scoped bookings. The same React component is used by customer, vendor and superuser dashboards. Filters and financial reporting are later increments.

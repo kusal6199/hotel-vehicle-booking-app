@@ -28,6 +28,8 @@ Interactive browser, mobile and keyboard verification is **not yet verified**. R
 
 ## Responsive and accessibility review
 
+- [ ] Open customer, hotel-owner, vehicle-owner and superuser dashboards. Expected: summary counts and recent bookings match each role's own accessible booking history; expired unpaid holds show as expired. The superuser overview shows customer and available-room counts. Booking filters and simulated payment/refund reports are not implemented yet and will be checked in Phases 9B/9C.
+
 - [ ] Check homepage, listing, detail, auth, booking, dashboard and footer at desktop, tablet and narrow mobile widths. Expected: readable text, appropriately cropped images, no unwanted page-level horizontal scrolling and usable controls.
 - [ ] Navigate by keyboard through the menu, search, form controls, review choices and cancellation dialog. Expected: visible focus, meaningful labels, menu expanded state, and dialog controls reachable and dismissible.
 - [ ] Check loading, validation, empty and error messages; confirm the logo, favicon, terms and cancellation links are present. Check an image fallback using a disposable listing without an image.

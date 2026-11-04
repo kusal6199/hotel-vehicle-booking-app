@@ -4,6 +4,7 @@ import { adminApi } from './adminApi'
 import HotelManager from './HotelManager'
 import VehicleManager from './VehicleManager'
 import { BookingList } from './Bookings'
+import BookingDashboard from './BookingDashboard'
 
 const names = { customer: 'Customer', hotel_owner: 'Hotel owner', vehicle_owner: 'Vehicle owner', super_admin: 'Super admin' }
 const links = [['', 'Overview'], ['users', 'Manage users'], ['hotel-owners', 'Hotel owners'], ['vehicle-owners', 'Vehicle owners'], ['hotels', 'Manage hotels'], ['vehicles', 'Manage vehicles'], ['reservations', 'Reservations']]
@@ -12,8 +13,8 @@ function Overview() {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   useEffect(() => { let active = true; adminApi('overview/').then(value => { if (active) setData(value) }).catch(err => { if (active) setError(err.message) }); return () => { active = false } }, [])
-  const cards = [['users', 'Users', 'users'], ['hotel_owners', 'Hotel owners', 'hotel-owners'], ['vehicle_owners', 'Vehicle owners', 'vehicle-owners'], ['hotels', 'Hotels', 'hotels'], ['vehicles', 'Vehicles', 'vehicles'], ['reservations', 'Reservations', 'reservations']]
-  return <section><h1>Super admin overview</h1><p>Manage accounts, listings and reservations from one place.</p>{error ? <p role="alert">{error}</p> : !data ? <p role="status">Loading overview…</p> : <div className="overview-grid">{cards.map(([key, label, path]) => <Link className="overview-card" key={key} to={`/admin-dashboard/${path}`}><span>{label}</span><strong>{data[key]}</strong></Link>)}</div>}</section>
+  const cards = [['users', 'Users', 'users'], ['customers', 'Customers', 'users'], ['hotel_owners', 'Hotel owners', 'hotel-owners'], ['vehicle_owners', 'Vehicle owners', 'vehicle-owners'], ['hotels', 'Hotels', 'hotels'], ['available_rooms', 'Available rooms', 'hotels'], ['vehicles', 'Vehicles', 'vehicles'], ['reservations', 'Reservations', 'reservations']]
+  return <section><h1>Super admin overview</h1><p>Manage accounts, listings and reservations from one place.</p>{error ? <p role="alert">{error}</p> : !data ? <p role="status">Loading overview…</p> : <div className="overview-grid">{cards.map(([key, label, path]) => <Link className="overview-card" key={key} to={`/admin-dashboard/${path}`}><span>{label}</span><strong>{data[key]}</strong></Link>)}</div>}<BookingDashboard admin /></section>
 }
 
 function CreateVendor({ role, onCreated }) {
