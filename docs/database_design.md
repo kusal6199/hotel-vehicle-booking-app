@@ -15,7 +15,7 @@ Phase 8A adds optional rows through the existing user, hotel, room and vehicle m
 
 Phase 8B.1 adds nullable `completed_at` and `completed_by` booking audit fields and a Review with a protected one-to-one booking, rating constrained to 1–5, comment and creation timestamp. The hotel or vehicle is derived from the booking; no client-supplied listing association is stored. Existing booking values remain intact and historical completion audit fields are null. The SQLite write lock serializes service-level completion and review eligibility checks; direct writes outside the services can bypass those checks.
 
-Phase 9A dashboard summaries query existing booking records and do not change the database schema or persist virtual expiry. Simulated financial reporting remains a later increment.
+Phase 9 dashboards and simulated financial reports query existing booking, payment and refund records without schema changes or persisted virtual expiry. Report ownership follows current listing assignment; financial values are summed as Decimal from stored records without recalculating historical refunds.
 
 Negotiation writes acquire the SQLite write lock on the booking before validating participants, offer state and the hold; accepting an offer updates its status and the booking total in one transaction. Booking-level locking also prevents competing acceptances through this service. As with reservations, direct writes that bypass the protocol and multi-process load remain unverified limitations.
 

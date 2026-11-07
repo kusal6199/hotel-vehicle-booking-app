@@ -340,3 +340,11 @@ label { font-size: .94rem; }
 .booking-filters .filter-clear { background: transparent; color: var(--teal-dark); border: 1px solid var(--teal-dark); }
 .booking-filters .filter-clear:hover { background: #e4f0e9; }
 .filter-help { color: var(--muted); font-size: .86rem; }
+
+.report-filters { max-width: none; display: flex; flex-wrap: wrap; align-items: end; gap: .8rem; margin: 1.5rem 0; }
+.report-filters label { min-width: min(100%, 12rem); }
+.report-filters .filter-clear { background: transparent; color: var(--teal-dark); border: 1px solid var(--teal-dark); }
+.report-note { color: var(--muted); font-size: .9rem; }
+.report-totals { max-width: 34rem; border-top: 1px solid var(--line); }
+.report-totals div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1rem; padding: .8rem 0; border-bottom: 1px solid var(--line); }
+.report-totals dd { margin: 0; font-weight: 700; }

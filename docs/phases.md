@@ -58,7 +58,7 @@ Refined the homepage, listing cards and details, account forms, booking summarie
 ### Phase 8C — COMPLETE
 Isolated hotel and vehicle API journeys, full regression and security checks, local demo-data inspection and a manual browser checklist are documented. Browser, visual and keyboard interactions remain unverified because no browser surface was available. Phase 8 automated integration work is complete; manual checks remain outstanding.
 
-## Phase 9 — IN PROGRESS
+## Phase 9 — COMPLETE
 Acceptance: customer and vendor dashboards, booking history, management workflows and basic admin reporting.
 
 ### Phase 9A — COMPLETE
@@ -67,8 +67,8 @@ Role-scoped booking overview and recent reservations on customer, vendor and sup
 ### Phase 9B — COMPLETE
 Role-scoped booking search, validated type/status/date/period/road filters, stable sorting, existing pagination and direct booking links in history and dashboards. Interactive browser and mobile verification remain outstanding.
 
-### Phase 9C — NOT STARTED
-Basic role-scoped reports, simulated payment and refund aggregates, regression testing and final Phase 9 integration.
+### Phase 9C — COMPLETE
+Superuser and current-vendor scoped booking and simulated financial reports with optional Kathmandu booking-start dates. Totals use recorded payments and refunds, with no historical recalculation. Interactive browser verification remains outstanding.
 
 ## Phase 10 — NOT STARTED
 Acceptance: full integration and security testing, fixes, configurable demo data, UI cleanup, complete documentation and viva guide.

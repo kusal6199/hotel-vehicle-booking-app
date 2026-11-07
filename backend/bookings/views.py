@@ -1,6 +1,8 @@
 from datetime import datetime, time, timedelta
+from decimal import Decimal
 from zoneinfo import ZoneInfo
 from django.conf import settings
+from django.db import transaction
 from django.db.models import Count, Q
 from django.utils import timezone
 from rest_framework import generics, permissions, serializers, status
@@ -150,6 +152,49 @@ class DashboardSummary(APIView):
         )
         recent = bookings.order_by('-created_at', '-id')[:5]
         return Response({'summary': summary, 'recent': BookingSerializer(recent, many=True).data})
+
+
+class FinancialReport(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    @transaction.atomic
+    def get(self, request):
+        from rest_framework.exceptions import PermissionDenied
+        from payments.models import DemoPayment, DemoRefund
+        user = request.user
+        if not (user.is_superuser or user.role in (User.Role.HOTEL_OWNER, User.Role.VEHICLE_OWNER)):
+            raise PermissionDenied('Vendor or super admin access required.')
+        if set(request.query_params) - {'date_from', 'date_to'}:
+            raise serializers.ValidationError('Only booking start-date filters are supported.')
+        bookings = filtered_bookings(user, request.query_params)
+        now = timezone.now()
+        counts = bookings.aggregate(
+            total=Count('id'), hotels=Count('id', filter=Q(room__isnull=False)),
+            vehicles=Count('id', filter=Q(vehicle__isnull=False)),
+            reserved=Count('id', filter=Q(status=Booking.Status.RESERVED, expires_at__gt=now)),
+            expired=Count('id', filter=Q(status=Booking.Status.EXPIRED) | Q(status=Booking.Status.RESERVED, expires_at__lte=now)),
+            confirmed=Count('id', filter=Q(status=Booking.Status.CONFIRMED)),
+            cancelled=Count('id', filter=Q(status=Booking.Status.CANCELLED)),
+            completed=Count('id', filter=Q(status=Booking.Status.COMPLETED)),
+            upcoming=Count('id', filter=(Q(status=Booking.Status.RESERVED, expires_at__gt=now) | Q(status=Booking.Status.CONFIRMED)) & Q(start_at__gt=now)),
+        )
+        ids = bookings.order_by().values('id')
+        payments = DemoPayment.objects.filter(booking_id__in=ids)
+        refunds = DemoRefund.objects.filter(payment__booking_id__in=ids)
+        # Sum Decimal model values in Python: SQLite SUM can round decimal amounts as floats.
+        gross = sum(payments.values_list('amount', flat=True).iterator(), Decimal('0.00'))
+        refund_total = Decimal('0.00')
+        fees = Decimal('0.00')
+        refund_count = 0
+        for amount, fee in refunds.values_list('amount', 'fee').iterator():
+            refund_total += amount
+            fees += fee
+            refund_count += 1
+        return Response({'bookings': counts, 'demo': {
+            'payment_count': payments.count(), 'refund_count': refund_count,
+            'gross_payments': f'{gross:.2f}', 'refunds': f'{refund_total:.2f}',
+            'cancellation_fees': f'{fees:.2f}', 'net_collections': f'{gross - refund_total:.2f}',
+        }})
 
 
 class BookingDetail(generics.RetrieveAPIView):

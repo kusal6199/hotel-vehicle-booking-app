@@ -49,6 +49,8 @@ Bookings use session authentication; writes require `X-CSRFToken`. Only customer
 
 - `GET /api/bookings/dashboard/` requires a session and returns `summary` counts for total, reserved, confirmed, cancelled, completed, expired, upcoming, hotel and vehicle bookings plus up to five recent booking records. Scope is identical to booking history: customer-owned, currently assigned vendor listings or all for a superuser. Reserved holds past expiry count as expired without updating the database; upcoming includes active holds or confirmed bookings with a future start.
 
+- `GET /api/bookings/report/` requires a superuser or hotel/vehicle owner session. Optional `date_from` and `date_to` are inclusive booking **start** dates in Kathmandu; invalid, repeated or unknown parameters return 400. Returns `bookings` counts by type, status and upcoming, and `demo` payment/refund counts, `gross_payments`, `refunds`, `cancellation_fees` and `net_collections` as two-decimal strings. Amounts are recorded simulated transactions associated with selected bookings, irrespective of transaction date; net equals gross minus refunds and includes retained fees. Vendors see bookings for their currently assigned listings, so reassignment also changes historical report scope. No real money is represented.
+
 Status values are RESERVED, CONFIRMED, CANCELLED, COMPLETED and EXPIRED. Phase 5 creates RESERVED and expires elapsed holds; no public endpoint can arbitrarily change status. Demo payment confirms an active hold; eligible customer cancellation and simulated refunds are available. Superusers can complete eligible paid bookings after their end. Existing booking history prevents deleting its hotel, room or vehicle; management endpoints return 409.
 
 

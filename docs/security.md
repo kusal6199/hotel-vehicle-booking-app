@@ -29,3 +29,5 @@ Phase 8C added isolated CSRF-enforced API journeys that cross registration, pric
 The Phase 9A booking summary uses the same server-side customer/current-owner/superuser scope as booking history, including its recent records. It is read-only and does not provide cross-vendor access or financial aggregates.
 
 Booking filters operate only on the existing authorized history queryset. Reference, search and resource filters cannot expand that scope; ordering is restricted and inputs are validated. Filtering is read-only and does not alter expiry, prices or financial records.
+
+The read-only financial report requires a superuser or vendor; customers and non-superuser staff are denied. Vendor booking scope follows current listing ownership, and no transaction records or customer contact information are exposed. Date inputs are validated. Payment and refund totals use stored records and do not modify them.

@@ -11,4 +11,4 @@ Superusers can mark paid, confirmed bookings completed after their end time; cus
 
 Phase 8C automated integration checks are complete. Browser, mobile and keyboard verification remains outstanding; use the [manual testing checklist](docs/manual_testing_checklist.md) for a college demonstration.
 
-Phase 9A adds booking overview counts and recent reservations scoped to each customer, vendor or superuser dashboard. Phase 9B adds server-scoped booking search, filters and sorting; simulated financial reports remain in Phase 9C.
+Phase 9 adds booking overviews, scoped search and filters, and superuser/vendor reports of recorded simulated payments and refunds. Financial figures are demo values, not real income.

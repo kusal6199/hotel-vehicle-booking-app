@@ -4,4 +4,4 @@ The architecture separates a React interface from a Django REST API backed by SQ
 
 For a practical demonstration, follow [manual_testing_checklist.md](manual_testing_checklist.md). Explain that automated API integration runs against a separate Django test database and that the browser journeys still require manual verification. Payments and refunds do not transfer money.
 
-Explain that dashboard totals reuse the booking-history ownership scope on the server, and that expired unpaid holds can be counted without changing database rows. Phase 9B filters and Phase 9C simulated financial reports remain pending.
+Explain that dashboard totals reuse the booking-history ownership scope on the server, and that expired unpaid holds can be counted without changing database rows. Demo reports calculate net as recorded simulated payments minus recorded simulated refunds, and show recorded fees separately. Vendor scope follows current listing assignment.

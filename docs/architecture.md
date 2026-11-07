@@ -23,4 +23,6 @@ Phase 8B.3 refines shared typography, public catalog and detail styles, account 
 
 Phase 9A shares the existing booking ownership scope between history and a read-only dashboard summary. Django counts statuses and upcoming bookings, including elapsed unpaid holds as expired, and returns at most five recent scoped bookings. The same React component is used by customer, vendor and superuser dashboards.
 
-Phase 9B applies validated booking-history filters in Django after the existing role scope, using Kathmandu start/end-date boundaries and stable created-time/id sorting. The React history sends filters as query parameters and uses existing paginated results; direct dashboard links select a scoped booking reference. Financial reports remain in Phase 9C.
+Phase 9B applies validated booking-history filters in Django after the existing role scope, using Kathmandu start/end-date boundaries and stable created-time/id sorting. The React history sends filters as query parameters and uses existing paginated results; direct dashboard links select a scoped booking reference.
+
+Phase 9C adds a read-only report for superusers and currently assigned vendors. Booking counts use ORM aggregates; payment and refund model Decimal values are summed in Python within a consistent read transaction to avoid SQLite floating-point SUM rounding. Date filters select bookings by start date, not payment date. Historical refunds are reported as stored.

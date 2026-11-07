@@ -11,6 +11,7 @@ import AdminDashboard from './AdminDashboard'
 import { PolicyPage } from './Policy'
 import Home from './Home'
 import BookingDashboard from './BookingDashboard'
+import Reports from './Reports'
 import logoOnDark from './assets/brand/aangan-on-dark.svg'
 import logoOnLight from './assets/brand/aangan-on-light.svg'
 import { destinationAfterAuth, safeBookingReturn } from './bookingReturn'
@@ -57,7 +58,7 @@ function Protected({ user, children }) {
 function Dashboard({ user }) {
   const [message, setMessage] = useState('Checking access…')
   useEffect(() => { request('dashboard/').then(() => setMessage('Your account is ready. View your relevant bookings below.')).catch(err => setMessage(err.message)) }, [])
-  return <section className="account-dashboard"><p className="eyebrow">YOUR AANGAN ACCOUNT</p><h1>Welcome, {user.username}</h1><p>Account role: {user.role.replaceAll('_', ' ')}</p><p role="status">{message}</p><div className="dashboard-links"><Link to="/bookings"><strong>Bookings</strong><span>View reservations and receipts</span></Link>{['customer', 'vehicle_owner'].includes(user.role) && <Link to="/conversations"><strong>Messages and fare offers</strong><span>View conversations about vehicle bookings</span></Link>}{['hotel_owner', 'super_admin'].includes(user.role) && <Link to="/manage-hotels"><strong>Hotels and rooms</strong><span>Manage your assigned properties</span></Link>}{['vehicle_owner', 'super_admin'].includes(user.role) && <Link to="/manage-vehicles"><strong>Vehicles</strong><span>Manage listings and availability</span></Link>}</div><BookingDashboard /></section>
+  return <section className="account-dashboard"><p className="eyebrow">YOUR AANGAN ACCOUNT</p><h1>Welcome, {user.username}</h1><p>Account role: {user.role.replaceAll('_', ' ')}</p><p role="status">{message}</p><div className="dashboard-links"><Link to="/bookings"><strong>Bookings</strong><span>View reservations and receipts</span></Link>{['customer', 'vehicle_owner'].includes(user.role) && <Link to="/conversations"><strong>Messages and fare offers</strong><span>View conversations about vehicle bookings</span></Link>}{['hotel_owner', 'super_admin'].includes(user.role) && <Link to="/manage-hotels"><strong>Hotels and rooms</strong><span>Manage your assigned properties</span></Link>}{['vehicle_owner', 'super_admin'].includes(user.role) && <Link to="/manage-vehicles"><strong>Vehicles</strong><span>Manage listings and availability</span></Link>}{['hotel_owner', 'vehicle_owner', 'super_admin'].includes(user.role) && <Link to="/reports"><strong>Demo reports</strong><span>View bookings and simulated payments</span></Link>}</div><BookingDashboard /></section>
 }
 
 function App() {
@@ -82,6 +83,7 @@ function App() {
     <Route path="/login" element={user ? <Navigate to="/dashboard" replace /> : <AuthForm key="login" onUser={setUser} />} />
     <Route path="/register" element={user ? <Navigate to="/dashboard" replace /> : <AuthForm key="register" register onUser={setUser} />} />
     <Route path="/bookings" element={<Protected user={user}><BookingList user={user} /></Protected>} />
+    <Route path="/reports" element={<Protected user={user}>{user && ['hotel_owner', 'vehicle_owner', 'super_admin'].includes(user.role) ? <Reports /> : <section><h1>Access denied</h1></section>}</Protected>} />
     <Route path="/conversations" element={<Protected user={user}><ConversationList /></Protected>} />
     <Route path="/conversations/:id" element={<Protected user={user}><Conversation user={user} /></Protected>} />
     <Route path="/dashboard" element={<Protected user={user}>{user?.role === 'super_admin' ? <Navigate to="/admin-dashboard" replace /> : <Dashboard user={user} />}</Protected>} />
