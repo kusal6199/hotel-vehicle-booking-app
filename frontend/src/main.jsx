@@ -12,6 +12,7 @@ import { PolicyPage } from './Policy'
 import Home from './Home'
 import BookingDashboard from './BookingDashboard'
 import Reports from './Reports'
+import EsewaReturn from './EsewaReturn'
 import logoOnDark from './assets/brand/aangan-on-dark.svg'
 import logoOnLight from './assets/brand/aangan-on-light.svg'
 import { destinationAfterAuth, safeBookingReturn } from './bookingReturn'
@@ -82,6 +83,7 @@ function App() {
     <Route path="/cancellation-policy" element={<PolicyPage cancellation />} />
     <Route path="/login" element={user ? <Navigate to="/dashboard" replace /> : <AuthForm key="login" onUser={setUser} />} />
     <Route path="/register" element={user ? <Navigate to="/dashboard" replace /> : <AuthForm key="register" register onUser={setUser} />} />
+    <Route path="/esewa/return/:transactionId" element={<Protected user={user}><EsewaReturn /></Protected>} />
     <Route path="/bookings" element={<Protected user={user}><BookingList user={user} /></Protected>} />
     <Route path="/reports" element={<Protected user={user}>{user && ['hotel_owner', 'vehicle_owner', 'super_admin'].includes(user.role) ? <Reports /> : <section><h1>Access denied</h1></section>}</Protected>} />
     <Route path="/conversations" element={<Protected user={user}><ConversationList /></Protected>} />

@@ -5,12 +5,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 def load_local_environment(path):
-    """Load the two local settings, without overriding the process environment."""
+    """Load supported local settings without overriding the process environment."""
     if not path.is_file():
         return
     for line in path.read_text(encoding="utf-8").splitlines():
         key, separator, value = line.partition("=")
-        if separator and key in {"DJANGO_SECRET_KEY", "DJANGO_DEBUG"}:
+        if separator and key in {"DJANGO_SECRET_KEY", "DJANGO_DEBUG", "ESEWA_MERCHANT_CODE", "ESEWA_SECRET_KEY", "ESEWA_CA_BUNDLE", "ESEWA_SITE_URL"}:
             os.environ.setdefault(key, value.strip())
 
 
@@ -46,3 +46,12 @@ CSRF_TRUSTED_ORIGINS = [
     "http://127.0.0.1:5173",
     "http://localhost:5173",
 ]
+
+# eSewa is deliberately restricted to the UAT endpoints and test merchant.
+ESEWA_MERCHANT_CODE = os.environ.get('ESEWA_MERCHANT_CODE', '')
+ESEWA_SECRET_KEY = os.environ.get('ESEWA_SECRET_KEY', '')
+ESEWA_CA_BUNDLE = os.environ.get('ESEWA_CA_BUNDLE', '')
+ESEWA_SITE_URL = os.environ.get('ESEWA_SITE_URL', 'http://127.0.0.1:5173').rstrip('/')
+
+# Historical demo-payment endpoint is unavailable in the running application.
+ALLOW_DEMO_PAYMENTS = False

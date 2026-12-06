@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.db import close_old_connections
-from django.test import TestCase, TransactionTestCase
+from django.test import TestCase, TransactionTestCase, override_settings
 from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.test import APIClient
@@ -21,6 +21,7 @@ from .models import DemoPayment, DemoRefund
 from .services import cancel, pay
 
 
+@override_settings(ALLOW_DEMO_PAYMENTS=True)
 class DemoPaymentTests(TestCase):
     @classmethod
     def setUpTestData(cls):

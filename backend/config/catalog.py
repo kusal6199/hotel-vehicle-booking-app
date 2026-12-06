@@ -35,10 +35,12 @@ class ImageMixin:
 
 class PublicRoomSerializer(ImageMixin, serializers.ModelSerializer):
     image_url = serializers.SerializerMethodField()
+    average_rating = serializers.FloatField(read_only=True, allow_null=True)
+    review_count = serializers.IntegerField(read_only=True)
 
     class Meta:
         model = Room
-        fields = ("id", "name", "description", "capacity", "price_per_night", "image_url")
+        fields = ("id", "name", "description", "capacity", "price_per_night", "image_url", "average_rating", "review_count")
 
 
 class PublicHotelSerializer(ImageMixin, serializers.ModelSerializer):
@@ -76,7 +78,7 @@ class PublicView:
 
 
 def public_hotels():
-    reviews = Review.objects.filter(booking__room__hotel_id=OuterRef('pk')).order_by().values('booking__room__hotel_id').annotate(avg=Avg('rating'), count=Count('id'))
+    reviews = Review.objects.filter(target=Review.Target.HOTEL, booking__room__hotel_id=OuterRef('pk')).order_by().values('booking__room__hotel_id').annotate(avg=Avg('rating'), count=Count('id'))
     return Hotel.objects.filter(owner__is_active=True, owner__role=User.Role.HOTEL_OWNER).annotate(
         min_price=Min("rooms__price_per_night", filter=Q(rooms__is_available=True)),
         average_rating=Subquery(reviews.values('avg')[:1], output_field=FloatField()),
@@ -85,7 +87,7 @@ def public_hotels():
 
 
 def public_vehicles():
-    reviews = Review.objects.filter(booking__vehicle_id=OuterRef('pk')).order_by().values('booking__vehicle_id').annotate(avg=Avg('rating'), count=Count('id'))
+    reviews = Review.objects.filter(target=Review.Target.VEHICLE, booking__vehicle_id=OuterRef('pk')).order_by().values('booking__vehicle_id').annotate(avg=Avg('rating'), count=Count('id'))
     return Vehicle.objects.filter(is_available=True, owner__is_active=True, owner__role=User.Role.VEHICLE_OWNER).select_related("owner").annotate(
         average_rating=Subquery(reviews.values('avg')[:1], output_field=FloatField()),
         review_count=Coalesce(Subquery(reviews.values('count')[:1], output_field=IntegerField()), Value(0))
@@ -115,7 +117,12 @@ class HotelList(PublicView, generics.ListAPIView):
 
 class HotelDetail(PublicView, generics.RetrieveAPIView):
     serializer_class = PublicHotelDetailSerializer
-    queryset = public_hotels().prefetch_related(Prefetch("rooms", queryset=Room.objects.filter(is_available=True).order_by("id"), to_attr="available_rooms"))
+    room_reviews = Review.objects.filter(target=Review.Target.ROOM, booking__room_id=OuterRef('pk')).order_by().values('booking__room_id').annotate(avg=Avg('rating'), count=Count('id'))
+    rooms = Room.objects.filter(is_available=True).annotate(
+        average_rating=Subquery(room_reviews.values('avg')[:1], output_field=FloatField()),
+        review_count=Coalesce(Subquery(room_reviews.values('count')[:1], output_field=IntegerField()), Value(0)),
+    ).order_by('id')
+    queryset = public_hotels().prefetch_related(Prefetch("rooms", queryset=rooms, to_attr="available_rooms"))
 
 
 class VehicleList(PublicView, generics.ListAPIView):

@@ -9,7 +9,7 @@ from rest_framework.exceptions import NotFound, PermissionDenied
 from accounts.models import User
 from bookings.models import Booking
 from bookings.services import Busy, Conflict
-from .models import DemoPayment, DemoRefund
+from .models import DemoPayment, DemoRefund, EsewaAttempt
 from .calculations import refund_amounts
 
 
@@ -37,6 +37,8 @@ def pay(user, booking_id):
             raise Conflict('Payment requires an active unpaid reservation.')
         if DemoPayment.objects.filter(booking=booking).exists():
             raise Conflict('A payment already exists for this booking.')
+        if EsewaAttempt.objects.filter(booking=booking).exists():
+            raise Conflict('An eSewa payment was initiated. Check its status; do not pay again.')
         payment = DemoPayment.objects.create(booking=booking, amount=booking.total_price)
         booking.status = Booking.Status.CONFIRMED
         booking.save(update_fields=['status'])
@@ -44,6 +46,8 @@ def pay(user, booking_id):
 
 
 def cancellation_amounts(booking, now):
+    if EsewaAttempt.objects.filter(booking=booking, status__in=[EsewaAttempt.Status.PENDING, EsewaAttempt.Status.UNCERTAIN, EsewaAttempt.Status.NEEDS_REVIEW]).exists():
+        raise Conflict('An eSewa payment is unresolved. Check its status before cancelling.')
     if booking.start_at <= now:
         raise Conflict('Bookings cannot be cancelled at or after their start.')
     payment = DemoPayment.objects.filter(booking=booking).first()

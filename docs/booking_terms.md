@@ -4,4 +4,4 @@ The authoritative terms and version are served by `GET /api/bookings/policy/` an
 
 All eligible customer cancellations of paid bookings before their start incur a 5% fee on the recorded payment; the remaining amount is a simulated refund. The fee is rounded to two decimal places using ROUND_HALF_UP. An active unpaid reservation can be cancelled without a payment fee. Cancellation at or after the start and cancellation of expired holds are rejected. Existing completed refunds are not recalculated.
 
-Payments and refunds are simulations. No real money or card details are handled. Date-based booking previews are informational and do not hold inventory. Prices and availability are rechecked at reservation; cancellation amounts and eligibility are recalculated on confirmation.
+eSewa payments use the UAT test environment and refunds are simulations. No real money or card details are handled. Date-based booking previews are informational and do not hold inventory. Prices and availability are rechecked at reservation; cancellation amounts and eligibility are recalculated on confirmation.

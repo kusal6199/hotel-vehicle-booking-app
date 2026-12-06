@@ -1,4 +1,7 @@
 from datetime import timedelta
+from importlib import import_module
+from types import SimpleNamespace
+from django.apps import apps
 from django.test import TestCase
 from django.utils import timezone
 from rest_framework.test import APIClient
@@ -7,6 +10,7 @@ from bookings.models import Booking
 from hotels.models import Hotel, Room
 from payments.models import DemoPayment, DemoRefund
 from vehicles.models import Vehicle
+from .models import Review
 
 
 class ReviewTests(TestCase):
@@ -60,7 +64,11 @@ class ReviewTests(TestCase):
 
     def test_reviews_require_completed_paid_own_booking_and_valid_fields(self):
         self.client.force_login(self.customer)
+        self.booking.end_at = timezone.now() + timedelta(hours=1)
+        self.booking.save(update_fields=['end_at'])
         self.assertEqual(self.client.post(self.url, {'rating': 5, 'comment': 'Good'}, format='json').status_code, 409)
+        self.booking.end_at = timezone.now() - timedelta(hours=1)
+        self.booking.save(update_fields=['end_at'])
         self.finish()
         for data in ({'rating': 0, 'comment': 'Good'}, {'rating': 6, 'comment': 'Good'}, {'rating': 4, 'comment': '  '}, {'rating': 4, 'comment': 'x' * 2001}, {'rating': 4, 'comment': 'Good', 'booking': 1}):
             self.assertEqual(self.client.post(self.url, data, format='json').status_code, 400)
@@ -122,3 +130,63 @@ class ReviewTests(TestCase):
         client.get('/api/auth/session/')
         token = client.cookies['csrftoken'].value
         self.assertEqual(client.post(self.url, {'rating': 5, 'comment': 'Good'}, format='json', HTTP_X_CSRFTOKEN=token).status_code, 201)
+
+    def test_ended_confirmed_stay_can_review_hotel_and_room_separately(self):
+        self.client.force_login(self.customer)
+        self.assertTrue(self.client.get(f'/api/bookings/{self.booking.pk}/').data['review_eligible'])
+        self.assertEqual(self.client.post(self.url + '?target=hotel', {'rating': 5, 'comment': 'Great hotel'}, format='json').status_code, 201)
+        self.assertEqual(self.client.post(self.url + '?target=room', {'rating': 2, 'comment': 'Noisy room'}, format='json').status_code, 201)
+        self.assertEqual(self.client.post(self.url + '?target=room', {'rating': 3, 'comment': 'Again'}, format='json').status_code, 409)
+        self.assertEqual(self.client.post(self.url + '?target=vehicle', {'rating': 1, 'comment': 'Wrong'}, format='json').status_code, 400)
+        self.assertEqual(self.client.get(self.url + '?target=room').data['review']['comment'], 'Noisy room')
+        self.assertEqual(self.client.get(self.url + '?target=hotel').data['review']['comment'], 'Great hotel')
+        self.booking.refresh_from_db()
+        self.assertEqual(self.booking.status, 'CONFIRMED')
+        self.client.logout()
+        hotel = self.client.get(f'/api/browse/hotels/{self.hotel.pk}/').data
+        room = next(item for item in hotel['rooms'] if item['id'] == self.room.pk)
+        self.assertEqual((hotel['average_rating'], hotel['review_count']), (5.0, 1))
+        self.assertEqual((room['average_rating'], room['review_count']), (2.0, 1))
+        self.assertEqual(self.client.get(f'/api/reviews/rooms/{self.room.pk}/').data['results'][0]['comment'], 'Noisy room')
+        self.assertEqual(self.client.get(f'/api/reviews/hotels/{self.hotel.pk}/').data['results'][0]['comment'], 'Great hotel')
+        self.other_room = Room.objects.get(hotel=self.hotel, name='Deluxe')
+        self.assertEqual(self.client.get(f'/api/reviews/rooms/{self.other_room.pk}/').data['count'], 0)
+
+    def test_end_time_payment_refund_and_ownership_control_review_access(self):
+        self.client.force_login(self.customer)
+        self.booking.end_at = timezone.now() + timedelta(hours=1)
+        self.booking.save(update_fields=['end_at'])
+        self.assertFalse(self.client.get(f'/api/bookings/{self.booking.pk}/').data['review_eligible'])
+        self.assertEqual(self.client.post(self.url + '?target=room', {'rating': 4, 'comment': 'Too early'}, format='json').status_code, 409)
+        self.booking.end_at = timezone.now() - timedelta(hours=1)
+        self.booking.save(update_fields=['end_at'])
+        DemoRefund.objects.create(payment=self.payment, amount='95', fee='5')
+        self.assertFalse(self.client.get(f'/api/bookings/{self.booking.pk}/').data['review_eligible'])
+        self.assertEqual(self.client.post(self.url, {'rating': 4, 'comment': 'Refunded'}, format='json').status_code, 409)
+        self.client.force_login(self.other)
+        self.assertEqual(self.client.get(self.url + '?target=room').status_code, 404)
+        self.assertEqual(self.client.post(self.url + '?target=room', {'rating': 4, 'comment': 'Not mine'}, format='json').status_code, 404)
+        self.assertFalse(Review.objects.exists())
+
+    def test_ended_confirmed_vehicle_can_be_reviewed_and_target_is_restricted(self):
+        now = timezone.now()
+        vehicle_booking = Booking.objects.create(customer=self.customer, vehicle=self.vehicle, road_type='road', start_at=now - timedelta(days=2), end_at=now - timedelta(days=1), expires_at=now - timedelta(days=2), unit_price='100', total_price='100', status='CONFIRMED')
+        DemoPayment.objects.create(booking=vehicle_booking, amount='100')
+        self.client.force_login(self.customer)
+        url = f'/api/reviews/bookings/{vehicle_booking.pk}/'
+        self.assertEqual(self.client.post(url + '?target=room', {'rating': 5, 'comment': 'Wrong'}, format='json').status_code, 400)
+        self.assertEqual(self.client.post(url + '?target=vehicle', {'rating': 4, 'comment': 'Good vehicle'}, format='json').status_code, 201)
+        self.client.logout()
+        self.assertEqual(self.client.get(f'/api/browse/vehicles/{self.vehicle.pk}/').data['review_count'], 1)
+        self.assertEqual(self.client.get(f'/api/reviews/vehicles/{self.vehicle.pk}/').data['results'][0]['comment'], 'Good vehicle')
+
+    def test_migration_classifies_legacy_vehicle_reviews_without_changing_hotel_reviews(self):
+        now = timezone.now()
+        vehicle_booking = Booking.objects.create(customer=self.customer, vehicle=self.vehicle, road_type='road', start_at=now - timedelta(days=2), end_at=now - timedelta(days=1), expires_at=now - timedelta(days=2), unit_price='100', total_price='100', status='CONFIRMED')
+        hotel_review = Review.objects.create(booking=self.booking, target='hotel', rating=4, comment='Hotel')
+        vehicle_review = Review.objects.create(booking=vehicle_booking, target='hotel', rating=3, comment='Vehicle')
+        migration = import_module('reviews.migrations.0002_review_target_alter_review_booking_and_more')
+        migration.classify_existing_reviews(apps, SimpleNamespace(connection=SimpleNamespace(alias='default')))
+        hotel_review.refresh_from_db()
+        vehicle_review.refresh_from_db()
+        self.assertEqual((hotel_review.target, vehicle_review.target), ('hotel', 'vehicle'))

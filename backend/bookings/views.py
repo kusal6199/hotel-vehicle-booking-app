@@ -1,4 +1,5 @@
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
+import re
 from decimal import Decimal
 from zoneinfo import ZoneInfo
 from django.conf import settings
@@ -27,7 +28,7 @@ class BookingPagination(PageNumberPagination):
 
 
 def scoped_bookings(user):
-    queryset = Booking.objects.select_related('customer', 'room__hotel__owner', 'vehicle__owner', 'payment__refund')
+    queryset = Booking.objects.select_related('customer', 'room__hotel__owner', 'vehicle__owner', 'payment__refund', 'esewa_attempt')
     if user.is_superuser:
         return queryset
     if user.role == User.Role.CUSTOMER:
@@ -213,6 +214,37 @@ class CurrentPolicy(APIView):
         return Response({"version": POLICY_VERSION, "hold_minutes": settings.BOOKING_HOLD_MINUTES, "cancellation_fee_percent": 5, "terms": TERMS})
 
 
+class RoomAvailability(APIView):
+    permission_classes = [CustomerOnly]
+
+    def get(self, request, room_id):
+        from django.shortcuts import get_object_or_404
+        from hotels.models import Room
+
+        params = request.query_params
+        if set(params) != {'month'} or len(params.getlist('month')) != 1 or not re.fullmatch(r'\d{4}-(0[1-9]|1[0-2])', params.get('month', '')):
+            raise serializers.ValidationError({'month': 'Provide one month as YYYY-MM.'})
+        year, month = map(int, params['month'].split('-'))
+        if not 2000 <= year <= 2099:
+            raise serializers.ValidationError({'month': 'Choose a year between 2000 and 2099.'})
+        room = get_object_or_404(Room, pk=room_id, is_available=True, hotel__owner__is_active=True, hotel__owner__role=User.Role.HOTEL_OWNER)
+        tz = ZoneInfo('Asia/Kathmandu')
+        first = date(year, month, 1)
+        next_month = date(year + (month == 12), month % 12 + 1, 1)
+        month_start = datetime.combine(first, time(14), tzinfo=tz)
+        month_end = datetime.combine(next_month, time(14), tzinfo=tz)
+        active = Q(status=Booking.Status.CONFIRMED) | Q(status=Booking.Status.RESERVED, expires_at__gt=timezone.now())
+        intervals = Booking.objects.filter(active, room=room, start_at__lt=month_end, end_at__gt=month_start).values_list('start_at', 'end_at')
+        occupied = set()
+        for start, end in intervals:
+            day = max(first, timezone.localtime(start, tz).date())
+            last = min(next_month, timezone.localtime(end, tz).date())
+            while day < last:
+                occupied.add(day.isoformat())
+                day += timedelta(days=1)
+        return Response({'month': params['month'], 'occupied_nights': sorted(occupied)})
+
+
 class HotelPreview(APIView):
     permission_classes = [CustomerOnly]
 
@@ -253,6 +285,35 @@ class VehicleBooking(APIView):
         data = form.validated_data
         booking = reserve(customer=request.user, kind="vehicle", resource_id=data["vehicle_id"], start_at=data["start_at"], end_at=data["end_at"], road_type=data["road_type"], quote_token=data.get("quote_token"), terms_accepted=data["terms_accepted"], terms_version=data["terms_version"])
         return Response(BookingSerializer(booking).data, status=status.HTTP_201_CREATED)
+
+
+class Checkout(APIView):
+    permission_classes = [CustomerOnly]
+
+    def post(self, request, kind):
+        from payments import esewa
+        if kind not in ('hotel', 'vehicle'):
+            raise serializers.ValidationError('Invalid booking type.')
+        form = (HotelRequest if kind == 'hotel' else VehicleRequest)(data=request.data)
+        form.is_valid(raise_exception=True)
+        data = form.validated_data
+        if not data.get('quote_token'):
+            raise serializers.ValidationError({'quote_token': 'Review the booking before continuing to payment.'})
+        try:
+            # Both records are created together: a configuration or payment-start
+            # failure must not leave an unpayable hold behind.
+            with transaction.atomic():
+                esewa.configured()
+                booking = reserve(customer=request.user, kind='room' if kind == 'hotel' else 'vehicle',
+                                  resource_id=data['room_id' if kind == 'hotel' else 'vehicle_id'],
+                                  start_at=data['start_at'], end_at=data['end_at'],
+                                  guests=data.get('guests'), road_type=data.get('road_type', ''),
+                                  terms_accepted=data['terms_accepted'], terms_version=data['terms_version'],
+                                  quote_token=data['quote_token'])
+                payment = esewa.initiate(request.user, booking.pk)
+        except esewa.VerificationError as exc:
+            raise serializers.ValidationError(str(exc)) from exc
+        return Response({'booking_id': booking.pk, **payment}, status=status.HTTP_201_CREATED)
 
 
 class CompleteBooking(APIView):

@@ -73,14 +73,25 @@ class BookingSerializer(serializers.ModelSerializer):
     billing_units = serializers.SerializerMethodField()
     negotiated = serializers.SerializerMethodField()
     estimated_cancellation = serializers.SerializerMethodField()
+    esewa_attempt = serializers.SerializerMethodField()
+    review_eligible = serializers.SerializerMethodField()
 
     class Meta:
         model = Booking
-        fields = ("id", "customer_name", "room", "vehicle", "resource_name", "owner_name", "road_type", "start_at", "end_at", "created_at", "expires_at", "cancelled_at", "completed_at", "completed_by", "status", "unit_price", "total_price", "payment", "terms_version", "terms_accepted_at", "guests", "billing_units", "negotiated", "estimated_cancellation")
+        fields = ("id", "customer_name", "room", "vehicle", "resource_name", "owner_name", "road_type", "start_at", "end_at", "created_at", "expires_at", "cancelled_at", "completed_at", "completed_by", "status", "unit_price", "total_price", "payment", "esewa_attempt", "terms_version", "terms_accepted_at", "guests", "billing_units", "negotiated", "estimated_cancellation", "review_eligible")
         read_only_fields = fields
 
     def get_status(self, obj):
         return Booking.Status.EXPIRED if obj.status == Booking.Status.RESERVED and obj.expires_at <= timezone.now() else obj.status
+
+    def get_esewa_attempt(self, obj):
+        attempt = getattr(obj, 'esewa_attempt', None)
+        return {'transaction_uuid': str(attempt.transaction_uuid), 'status': attempt.status} if attempt else None
+
+    def get_review_eligible(self, obj):
+        payment = getattr(obj, 'payment', None)
+        return bool(obj.status in (Booking.Status.CONFIRMED, Booking.Status.COMPLETED)
+                    and obj.end_at <= timezone.now() and payment and not hasattr(payment, 'refund'))
 
     def get_resource_name(self, obj):
         return f"{obj.room.hotel.name}: {obj.room.name}" if obj.room_id else obj.vehicle.name

@@ -348,3 +348,51 @@ label { font-size: .94rem; }
 .report-totals { max-width: 34rem; border-top: 1px solid var(--line); }
 .report-totals div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1rem; padding: .8rem 0; border-bottom: 1px solid var(--line); }
 .report-totals dd { margin: 0; font-weight: 700; }
+
+/* Compact hotel management keeps long lists and room controls easy to scan. */
+.hotel-management-header, .hotel-list-summary, .hotel-room-heading, .hotel-room-summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.hotel-management-header h1 { margin: 0 0 .5rem; }
+.hotel-management-header p { max-width: 42rem; color: var(--muted); margin: 0; }
+.hotel-management-header > button, .hotel-list-summary > button { flex-shrink: 0; }
+.hotel-search { margin: 1.8rem 0 .5rem; max-width: 28rem; }
+.hotel-search input { width: 100%; }
+.hotel-count { color: var(--muted); font-size: .9rem; }
+.hotel-list { border: 1px solid var(--line); border-radius: .5rem; overflow: hidden; }
+.hotel-list-item + .hotel-list-item { border-top: 1px solid var(--line); }
+.hotel-list-summary { padding: 1rem 1.2rem; }
+.hotel-list-summary h2 { font: 700 1.05rem/1.3 var(--font); margin: 0; }
+.hotel-list-summary p, .hotel-room-summary p { color: var(--muted); font-size: .9rem; margin: .3rem 0 0; }
+.hotel-details { background: #f7faf8; border-top: 1px solid var(--line); padding: 1.2rem; }
+.hotel-details .management-form { padding: 1rem; background: white; border: 1px solid var(--line); border-radius: .4rem; }
+.hotel-details .management-form h3 { margin: 0; }
+.hotel-room-heading { margin-top: 1.5rem; }
+.hotel-room-heading h3 { margin: 0; }
+.hotel-room-list { margin-top: .75rem; }
+.hotel-room-row { border-top: 1px solid var(--line); padding: .8rem 0; }
+.hotel-room-summary .actions { flex-shrink: 0; }
+.secondary-button { background: white; color: var(--teal-dark); border: 1px solid #8aaba4; }
+.secondary-button:not(:disabled):hover { background: #e8f2ef; }
+.hotel-pagination { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1.25rem; }
+@media (max-width: 40rem) {
+  .hotel-management-header, .hotel-list-summary, .hotel-room-summary { align-items: flex-start; flex-direction: column; }
+  .hotel-list-summary > button { align-self: flex-start; }
+  .hotel-pagination { flex-wrap: wrap; }
+}
+
+/* Room dates remain visible while choosing the end of a stay. */
+.room-dates { display: grid; gap: 1rem; min-width: 0; }
+.room-dates > button { justify-self: start; }
+.room-calendar { border: 1px solid var(--line); border-radius: .5rem; padding: .85rem; background: #fff; }
+.room-calendar-header { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.room-calendar-header button { min-height: 2.5rem; min-width: 2.5rem; padding: .35rem; font-size: 1.25rem; }
+.room-calendar p { margin: .65rem 0; color: var(--muted); font-size: .85rem; }
+.room-calendar table { table-layout: fixed; width: 100%; }
+.room-calendar th, .room-calendar td { padding: .12rem; border: 0; text-align: center; }
+.room-calendar th { font-size: .7rem; color: var(--muted); }
+.room-calendar .calendar-day { min-width: 0; width: 100%; min-height: 2.5rem; padding: .25rem; color: var(--ink); background: #f3f7f5; border: 1px solid transparent; }
+.room-calendar .calendar-day.is-occupied { background: #fbe9e4; color: #7b3027; border-color: #d8a399; text-decoration: line-through; }
+.room-calendar .calendar-day.in-stay { background: #dcefe8; color: #163c35; }
+.room-calendar .calendar-day.is-selected { background: var(--teal-dark); color: white; border-color: var(--teal-dark); text-decoration: none; }
+.room-calendar .calendar-day:disabled { opacity: .55; cursor: not-allowed; }
+.room-calendar-key span { display: inline-block; margin-right: .5rem; padding-left: .55rem; border-left: .3rem solid var(--teal-dark); }
+.room-calendar-key .calendar-key-occupied { border-left-color: #bb6a5e; }

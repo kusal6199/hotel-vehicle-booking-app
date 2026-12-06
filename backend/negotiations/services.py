@@ -68,8 +68,11 @@ def require_active_participants(obj):
 
 
 def require_open_hold(obj):
+    from payments.models import EsewaAttempt
     if obj.booking.status != Booking.Status.RESERVED or obj.booking.expires_at <= timezone.now() or obj.booking.start_at <= timezone.now():
         raise Conflict('Offers require an active unpaid reservation hold.')
+    if EsewaAttempt.objects.filter(booking=obj.booking).exists():
+        raise Conflict('The fare cannot change after eSewa payment has been initiated.')
     if Offer.objects.filter(conversation__booking=obj.booking, status=Offer.Status.ACCEPTED).exists():
         raise Conflict('A fare has already been agreed for this booking.')
 

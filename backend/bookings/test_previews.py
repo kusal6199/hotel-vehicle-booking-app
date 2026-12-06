@@ -3,7 +3,7 @@ from decimal import Decimal
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.utils import timezone
 from rest_framework.test import APIClient
 
@@ -16,6 +16,7 @@ from negotiations.models import Conversation, Offer
 from negotiations.services import resolve_offer
 
 
+@override_settings(ALLOW_DEMO_PAYMENTS=True)
 class BookingPreviewTests(TestCase):
     @classmethod
     def setUpTestData(cls):

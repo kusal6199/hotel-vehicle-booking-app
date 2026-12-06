@@ -5,4 +5,4 @@ Customers can select a hotel guest count within room capacity, review server-cal
 
 The responsive public interface presents live catalog entries and their actual images and prices. Homepage search uses supported location and capacity filters; date availability is checked in the reservation workflow. Interactive visual verification remains outstanding.
 
-Customers can submit one 1–5 rating and written review for each of their own paid bookings after a superuser marks the ended booking completed. Public listings display real averages, counts and review text.
+Customers can review their own paid, unrefunded confirmed or completed bookings after the end time. Hotel stays allow separate hotel and room ratings and comments; vehicle rentals allow one vehicle review. Public listings display actual averages, counts and review text for each target.

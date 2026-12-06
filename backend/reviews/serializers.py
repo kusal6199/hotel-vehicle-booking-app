@@ -9,8 +9,8 @@ class ReviewSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Review
-        fields = ('id', 'rating', 'comment', 'created_at', 'customer_name')
-        read_only_fields = ('id', 'created_at', 'customer_name')
+        fields = ('id', 'target', 'rating', 'comment', 'created_at', 'customer_name')
+        read_only_fields = ('id', 'target', 'created_at', 'customer_name')
 
     def validate(self, attrs):
         if set(self.initial_data) - {'rating', 'comment'}:

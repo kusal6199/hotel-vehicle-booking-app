@@ -14,5 +14,5 @@ class PaymentSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = DemoPayment
-        fields = ('amount', 'created_at', 'refund')
+        fields = ('amount', 'method', 'created_at', 'refund')
         read_only_fields = fields

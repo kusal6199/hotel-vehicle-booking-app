@@ -1,7 +1,7 @@
 from datetime import timedelta
 from unittest.mock import patch
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.utils import timezone
 from rest_framework.test import APIClient
 
@@ -11,6 +11,7 @@ from hotels.models import Hotel, Room
 from vehicles.models import Vehicle
 
 
+@override_settings(ALLOW_DEMO_PAYMENTS=True)
 class CustomerJourneyTests(TestCase):
     @classmethod
     def setUpTestData(cls):
